@@ -5,7 +5,9 @@ interno de networking. El escenario es un cliente ficticio que opera una red de 
 equipo recibe una copia reducida de esa infraestructura con fallas sembradas de a una, y cada error descubierto es un
 logro. Minecraft es el decorado: las fallas son de **red** (DNS, puertos, firewall, ruteo, UDP, balanceadores).
 
-<!-- VIDEO: enlace al video -->
+[![Video de la hackatón (2 min, en inglés)](https://img.youtube.com/vi/4azsFanH5gA/maxresdefault.jpg)](https://youtu.be/4azsFanH5gA)
+
+🎬 **[Video de 2 minutos (en inglés)](https://youtu.be/4azsFanH5gA)**
 
 <!-- ARTICULO: enlace al artículo -->
 
