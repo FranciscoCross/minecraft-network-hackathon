@@ -1,0 +1,61 @@
+# Maintenance 5.1.0 en el proxy. Completo: el plugin lee varias claves sin valor por defecto y, si falta una,
+# no arranca (NullPointerException en Settings.loadSettings). Igual que maintenance_yml de infra/modules/juego,
+# pero sin Redis: el Compose tiene un solo proxy y el estado queda en su disco.
+# https://github.com/kennytv/Maintenance/blob/main/core-proxy/src/main/java/eu/kennytv/maintenance/core/proxy/SettingsProxy.java
+language: es
+maintenance-enabled: false
+active-mode: default
+active-reason: ""
+proxied-maintenance-servers: {}
+# A dónde van los jugadores de un servidor que entra en mantenimiento.
+fallback:
+  - lobby
+waiting-server: ""
+ping-message:
+  enabled: true
+  messages:
+    default:
+      - "<red>Red en mantenimiento<br><gray>Volvemos en unos minutos"
+  enable-timer-specific-messages: true
+  timer-messages:
+    default:
+      - "<red>Red en mantenimiento<br><gray>Volvemos en <yellow>%TIMER%"
+player-count-message:
+  enabled: true
+  messages:
+    default: "<dark_red>Mantenimiento"
+  enable-timer-specific-message: false
+  timer-messages:
+    default: "<dark_red>Vuelve en <yellow>%TIMER%"
+player-list-hover-message:
+  enabled: true
+  messages:
+    default: "<red>En mantenimiento"
+  enable-timer-specific-message: false
+  timer-messages:
+    default: "<red>Vuelve en <yellow>%TIMER%"
+commands-on-maintenance-enable: []
+commands-on-maintenance-disable: []
+commands-on-single-maintenance-enable:
+  all: []
+commands-on-single-maintenance-disable:
+  all: []
+custom-maintenance-icon: false
+send-join-notification: false
+kick-online-players: true
+fallback-to-offline-uuid: false
+continue-endtimer-after-restart:
+  enabled: false
+  end: 0
+timer-broadcast-for-seconds: [1200, 900, 600, 300, 120, 60, 30, 20, 10, 5, 4, 3, 2, 1]
+webhook:
+  enabled: false
+  enabled-events: [maintenance_status, starttimer_started, endtimer_started]
+  url: ""
+  username: Maintenance
+  avatar-url: ""
+redis:
+  enabled: false
+  uri: ""
+update-checks: false
+config-version: 11

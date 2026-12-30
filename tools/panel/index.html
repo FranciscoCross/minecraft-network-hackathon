@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perdemos US$ 15 por minuto</title>
+<style>
+/* Fuentes opcionales: existen solo si se corrió tools/setup.sh. Sin ellas se usa la pila de respaldo. */
+@font-face{font-family:P;font-weight:900;src:url(../banners/fontsource-poppins-5.3.0/files/poppins-latin-900-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(../banners/fontsource-poppins-5.3.0/files/poppins-latin-700-normal.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../banners/fontsource-poppins-5.3.0/files/poppins-latin-600-normal.woff2)}
+@font-face{font-family:M;font-weight:700;src:url(../banners/fontsource-jetbrains-mono-5.3.0/files/jetbrains-mono-latin-700-normal.woff2)}
+:root{
+  --bg:#2e6be6;--bg-ray:#3a78ef;--card:#13235e;--card-line:#2a4196;
+  --text:#ffffff;--muted:#b9c9f5;--hl:#ffd23f;--loss:#ff4d4d;--ok:#4ade80;
+  --sans:P,"Poppins","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:M,"JetBrains Mono",ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--sans)}
+#rays{position:fixed;inset:-50vmax;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--bg-ray) 0deg 5deg,var(--bg) 5deg 10deg);opacity:.55;z-index:-2}
+#vig{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,0) 30%,rgba(16,48,150,.45) 100%);z-index:-1}
+#app{height:100vh;display:flex;flex-direction:column;padding:2.2vh 2.4vw;gap:1.4vh}
+
+header{display:flex;align-items:center;gap:1.6vw}
+#logo{height:12vh;filter:drop-shadow(0 .5vh 0 rgba(20,50,150,.35))}
+.titles{flex:1;min-width:0}
+.kicker{font-weight:600;font-size:max(14px,2vh);letter-spacing:.09em;color:#e3ecff;text-transform:uppercase}
+h1{margin:.2vh 0 0;font-weight:900;font-size:max(28px,6vh);line-height:1;text-transform:uppercase;text-shadow:0 .5vh 0 rgba(20,50,150,.35)}
+h1 .hl{color:var(--hl)}
+.sub{margin-top:.8vh;font-weight:600;font-size:max(14px,2.2vh);color:#e3ecff}
+#clockBox{background:var(--card);border:.3vh solid var(--card-line);border-radius:1.6vh;padding:1.2vh 1.6vw;text-align:right;box-shadow:0 .6vh 0 rgba(20,50,150,.35)}
+.label{font-weight:600;font-size:max(12px,1.8vh);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#clock{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;font-size:min(4.6vw,7.5vh);line-height:1.05}
+.money{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.money .cur{font-size:.55em;margin-right:.15em}
+
+/* Gráfico: fila 1 = espacio para el monto sobre la barra más alta, fila 2 = barras, fila 3 = datos de cada equipo */
+main{flex:1;min-height:0;position:relative}
+#chart{height:100%;display:grid;grid-template-columns:4.2vw repeat(var(--n),1fr);grid-template-rows:7vh 1fr auto;column-gap:1.2vw}
+#gridlines{grid-column:2/-1;grid-row:2;background-image:linear-gradient(to top,rgba(255,255,255,.16) 0 2px,transparent 2px);background-size:100% var(--step);background-position:left bottom;background-repeat:repeat-y;border-bottom:.4vh solid rgba(255,255,255,.55)}
+#axis{grid-column:1;grid-row:2;position:relative}
+#axis span{position:absolute;right:0;transform:translateY(50%);font-family:var(--mono);font-weight:700;font-size:max(11px,1.6vh);color:#e3ecff;opacity:.85;white-space:nowrap}
+.lane{grid-row:2;position:relative;z-index:1}
+.lane::before{content:"";position:absolute;left:12%;right:12%;top:0;bottom:0;border-radius:1vh 1vh 0 0;background:rgba(10,25,80,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.bar{position:absolute;left:12%;right:12%;bottom:0;height:0;border-radius:1vh 1vh 0 0;background:repeating-linear-gradient(-45deg,#ff3b3b 0 14px,#c81e2c 14px 28px)}
+.amount{position:absolute;left:-1vw;right:-1vw;bottom:0;margin-bottom:.8vh;text-align:center;font-size:min(calc(12.5vw / var(--n)),4.4vh);line-height:1;color:var(--muted)}
+.foot{grid-row:3;z-index:1;position:relative;overflow:hidden;margin-top:1.2vh;background:var(--card);border:.35vh solid var(--card-line);border-radius:1.4vh;padding:1.7vh .8vw 1vh;display:flex;flex-direction:column;gap:.7vh;box-shadow:0 .5vh 0 rgba(20,50,150,.35);min-width:0}
+.foot>*{position:relative;z-index:1}
+.score{font-family:var(--mono);font-weight:700;font-size:min(calc(13vw / var(--n)),3vh);line-height:1;color:var(--hl);font-variant-numeric:tabular-nums;white-space:nowrap}
+.score:empty{display:none}
+.score small{font-family:var(--sans);font-size:.5em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:.3em}
+.score.up{animation:beat 1.2s ease-out 2}
+.team{font-weight:900;font-size:min(calc(16vw / var(--n)),3.4vh);line-height:1.1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4vh .5vw}
+.status{font-weight:700;font-size:max(10px,1.5vh);letter-spacing:.05em;text-transform:uppercase;padding:.3vh .6vw;border-radius:999px;background:rgba(255,255,255,.1);color:var(--muted);white-space:nowrap}
+.elapsed{font-family:var(--mono);font-weight:700;font-size:max(12px,2.1vh);color:var(--muted)}
+/* Barra de vida: un corazón por problema, lleno cuando el equipo lo resuelve (logros del validador) */
+.hearts{display:flex;gap:.2vw}
+.hearts:empty{display:none}
+.hearts svg{flex:1 1 0;min-width:0;max-width:3vh;height:auto;shape-rendering:crispEdges;overflow:visible}
+.hearts .on{filter:drop-shadow(0 0 .5vh rgba(239,68,68,.6))}
+.hearts .new{animation:beat 1.2s ease-out 3}
+@keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.35)}50%{transform:scale(.95)}}
+
+/* Grietas del cuadro: aparecen más a medida que pasa el tiempo caído */
+.foot>.cracks{position:absolute;inset:0;z-index:0;pointer-events:none}
+.cracks svg{width:100%;height:100%;display:block}
+.cracks .c{display:none}
+.cracks .c.on{display:inline}
+
+.running .bar{animation:bleed .8s linear infinite;box-shadow:0 0 2.4vh rgba(255,60,60,.7)}
+.running .bar::before{content:"";position:absolute;left:-6%;right:-6%;top:-3px;height:5px;border-radius:3px;background:#ffe1e1;box-shadow:0 0 1.6vh .5vh #ff5a5a}
+.running .amount{color:var(--loss);text-shadow:0 .3vh 0 #3a0710,0 0 1.6vh rgba(255,77,77,.8)}
+.foot.running{background:linear-gradient(160deg,#4f1024,#24071a 75%);border-color:var(--loss);animation:pulse 1.6s ease-in-out infinite,flicker 5s linear infinite;animation-delay:0s,var(--d)}
+.foot.running::before{content:"";position:absolute;left:0;right:0;top:0;height:.9vh;z-index:2;background:repeating-linear-gradient(-45deg,var(--hl) 0 10px,#151515 10px 20px);animation:tape .9s linear infinite}
+.foot.running .team{animation:glitch 3s steps(1) infinite;animation-delay:var(--d)}
+.foot.running .status{color:#fff;animation:blink .9s steps(1) infinite}
+.foot.running .status::before{content:"";display:inline-block;width:1.15em;height:1em;margin-right:.35em;vertical-align:-.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpolygon points='6,0 12,11 0,11' fill='%23ffd23f'/%3E%3Crect x='5.2' y='3.6' width='1.6' height='4' fill='%23151515'/%3E%3Crect x='5.2' y='8.5' width='1.6' height='1.5' fill='%23151515'/%3E%3C/svg%3E") center/contain no-repeat}
+.stopped .bar{background:repeating-linear-gradient(-45deg,#8f3040 0 14px,#7a2735 14px 28px)}
+.stopped .amount{color:#ff8a8a}
+.foot.stopped{border-color:var(--ok)}
+.foot.stopped .status{background:var(--ok);color:#06331a}
+.hit{animation:shake .45s ease-in-out}
+.foot.running.hit{animation:shake .45s ease-in-out,pulse 1.6s ease-in-out infinite,flicker 5s linear infinite;animation-delay:0s,0s,var(--d)}
+/* Mismo latido rojo que el borde de la pantalla, hacia adentro del recorrido de la barra y del cuadro */
+.lane.running::before{animation:laneAlarm 1.6s ease-in-out infinite}
+@keyframes laneAlarm{0%,100%{box-shadow:inset 0 0 0 2px rgba(255,90,90,.45),inset 0 0 2vh rgba(255,40,40,.2)}50%{box-shadow:inset 0 0 0 2px rgba(255,90,90,.9),inset 0 0 5vh rgba(255,40,40,.6)}}
+@keyframes pulse{0%,100%{box-shadow:0 .5vh 0 rgba(20,50,150,.35),0 0 0 rgba(255,77,77,0),inset 0 0 1.5vh rgba(255,40,40,.25)}50%{box-shadow:0 .5vh 0 rgba(20,50,150,.35),0 0 3vh rgba(255,77,77,.6),inset 0 0 4vh rgba(255,40,40,.65)}}
+@keyframes bleed{to{background-position:0 -39.6px}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-.7vw,.4vh) rotate(-1deg)}35%{transform:translate(.7vw,-.4vh) rotate(1deg)}55%{transform:translate(-.5vw,.2vh)}75%{transform:translate(.3vw,0)}}
+@keyframes tape{to{background-position:28.28px 0}}
+@keyframes blink{0%{background:#ff2a2a;box-shadow:0 0 1.4vh #ff2a2a}50%{background:#6e0b18;box-shadow:none}}
+@keyframes flicker{0%,40%,48%,100%{filter:none}41%{filter:brightness(.55)}42%{filter:brightness(1.2)}44%{filter:brightness(.4)}46%{filter:brightness(1)}}
+@keyframes glitch{0%,86%,100%{transform:none;text-shadow:none;opacity:1}88%{transform:translate(.3vw,-.2vh) skewX(-10deg);text-shadow:-.3vw 0 #ff2a2a,.3vw 0 #22d3ee}90%{transform:translate(-.3vw,.2vh);text-shadow:.25vw 0 #ff2a2a,-.25vw 0 #22d3ee}92%{transform:translate(.15vw,0) skewX(8deg);text-shadow:none;opacity:.5}94%{transform:none;opacity:1}}
+
+/* Alarma: borde rojo que late mientras algún equipo sigue caído, y destello en cada minuto */
+#alarm{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 rgba(255,40,40,0);transition:opacity .4s}
+body.alarm #alarm{animation:alarm 1.6s ease-in-out infinite}
+@keyframes alarm{0%,100%{box-shadow:inset 0 0 6vh rgba(255,40,40,.25)}50%{box-shadow:inset 0 0 14vh rgba(255,40,40,.6)}}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 60%,rgba(255,60,60,.15),rgba(255,30,30,.55));opacity:0}
+
+/* Monedas, esmeraldas y montos que saltan desde la punta de cada barra */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.gem{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);will-change:transform,opacity}
+.gem svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .3vh 0 rgba(0,0,0,.35))}
+.pop{position:absolute;left:0;top:0;font-family:var(--mono);font-weight:700;color:var(--loss);white-space:pre;text-align:center;line-height:1.05;text-shadow:0 .4vh 0 #3a0710,0 0 1.6vh rgba(255,77,77,.9);will-change:transform,opacity}
+.pop.ok{font-family:var(--sans);font-weight:900;color:var(--ok);text-transform:uppercase;text-shadow:0 .4vh 0 #06331a,0 0 1.6vh rgba(74,222,128,.8)}
+
+button{font-family:var(--sans);font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:.9vh 1.2vw;font-size:max(13px,1.9vh);letter-spacing:.03em;background:#fff;color:#1f4fd1;box-shadow:0 .4vh 0 rgba(20,50,150,.35)}
+.foot button{width:100%;padding:.7vh .4vw}
+button:disabled{opacity:.35;cursor:default}
+button.stop{background:var(--loss);color:#fff}
+button.undo{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 .25vh var(--muted)}
+button.danger{background:transparent;color:#fff;box-shadow:inset 0 0 0 .25vh rgba(255,255,255,.7)}
+button.confirm{background:var(--loss);color:#fff;box-shadow:none}
+button.icon{width:max(36px,4.6vh);height:max(36px,4.6vh);padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#fff;box-shadow:inset 0 0 0 .25vh rgba(255,255,255,.7)}
+button.icon svg{width:58%;height:58%}
+button.icon.off{color:var(--muted);box-shadow:inset 0 0 0 .25vh var(--muted)}
+
+footer{display:flex;align-items:center;gap:1vw}
+footer .hint{margin-left:auto;font-size:max(12px,1.6vh);color:#e3ecff;opacity:.8}
+
+#ranking{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,22,70,.72);border-radius:1.8vh;z-index:6}
+#ranking.show{display:flex}
+.rk{background:var(--card);border:.4vh solid var(--hl);border-radius:2vh;padding:3vh 3vw;min-width:46vw;max-height:100%;overflow:auto;box-shadow:0 1vh 0 rgba(20,50,150,.35)}
+.rk h2{margin:0 0 2vh;font-weight:900;font-size:max(22px,4.4vh);text-transform:uppercase;text-align:center}
+.rk ol{list-style:none;margin:0;padding:0;display:grid;gap:1vh}
+.rk li{display:grid;grid-template-columns:3em minmax(6em,1fr) 5em 7.5em;align-items:center;gap:1.5vw;font-size:max(16px,3vh);padding:.6vh 0;border-bottom:.2vh solid var(--card-line)}
+.rk li:last-child{border-bottom:0}
+.rk li .t,.rk li .money{text-align:right}
+.rk .pos{font-weight:900;color:var(--hl)}
+.rk li:first-child .name{color:var(--hl)}
+.rk .name{font-weight:700}
+.rk .t{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.rk .money{color:var(--loss)}
+.rk .foot2{margin-top:2vh;text-align:center}
+
+/* Terminó: resolvió todos los problemas. Dorada y con trofeo, distinta de una columna frenada entre fallas */
+.lane.done::before{background:linear-gradient(to top,rgba(255,210,63,.4),rgba(255,210,63,.06));box-shadow:inset 0 0 0 3px var(--hl);animation:goldLane 1.8s ease-in-out infinite}
+.foot.done{background:linear-gradient(160deg,#7a5900,#2b1f00 80%);border-color:var(--hl);animation:goldFoot 1.8s ease-in-out infinite}
+.foot.done .status{background:var(--hl);color:#3a2a00}
+.foot.done .team{color:var(--hl);text-shadow:0 0 1.5vh rgba(255,210,63,.8)}
+.done .amount{color:#ffe7a3}
+.trophy{position:absolute;left:50%;bottom:0;width:min(calc(20vw / var(--n)),11vh);margin-bottom:7vh;display:none;transform:translateX(-50%);filter:drop-shadow(0 0 2vh rgba(255,210,63,.95));animation:float 2.4s ease-in-out infinite;z-index:2}
+.trophy svg{width:100%;height:auto;display:block}
+.lane.done .trophy{display:block}
+@keyframes goldLane{0%,100%{box-shadow:inset 0 0 0 3px var(--hl),0 0 1vh rgba(255,210,63,.3)}50%{box-shadow:inset 0 0 0 3px #fff3c4,0 0 5vh rgba(255,210,63,.9)}}
+@keyframes goldFoot{0%,100%{box-shadow:0 .5vh 0 rgba(20,50,150,.35),0 0 1vh rgba(255,210,63,.4)}50%{box-shadow:0 .5vh 0 rgba(20,50,150,.35),0 0 4.5vh rgba(255,210,63,1)}}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0) rotate(-4deg)}50%{transform:translateX(-50%) translateY(-1.6vh) rotate(4deg)}}
+
+/* Celebración a pantalla completa cuando un equipo termina (los fuegos artificiales, #fx, van por encima) */
+#fx{z-index:7}
+#win{position:fixed;inset:0;z-index:6;display:none;place-items:center;text-align:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 45%,rgba(120,85,0,.88),rgba(8,16,55,.97) 70%)}
+#win.show{display:grid}
+#win .wrays{position:absolute;inset:-60vmax;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,210,63,.32) 0 6deg,transparent 6deg 12deg);animation:spin 14s linear infinite}
+#win .box{position:relative;padding:0 4vw}
+#win .wt{width:22vh;margin:0 auto 1vh;filter:drop-shadow(0 0 4vh rgba(255,210,63,1));animation:boom .8s cubic-bezier(.2,1.6,.4,1) both,float2 2s ease-in-out .8s infinite}
+#win .wt svg{width:100%;height:auto;display:block}
+#win .k{font-weight:900;font-size:4.2vh;letter-spacing:.35em;color:#fff;text-transform:uppercase;text-shadow:0 .5vh 0 rgba(0,0,0,.4);animation:boom .6s .15s cubic-bezier(.2,1.6,.4,1) both}
+#win .t{font-weight:900;font-size:min(17vh,14vw);line-height:1;color:var(--hl);text-transform:uppercase;text-shadow:0 1.3vh 0 #6b3d00,0 0 7vh rgba(255,210,63,.95);animation:boom .9s .3s cubic-bezier(.2,1.6,.4,1) both,wobble 1.4s ease-in-out 1.2s infinite}
+#win .s{font-weight:900;font-size:5.4vh;color:#fff;margin-top:2.2vh;text-transform:uppercase;animation:boom .7s .6s cubic-bezier(.2,1.6,.4,1) both}
+#win .d{font-family:var(--mono);font-weight:700;font-size:3.4vh;color:#ffe7a3;margin-top:1.6vh;animation:boom .7s .8s ease-out both}
+#win .x{font-size:max(12px,1.8vh);color:var(--muted);margin-top:4vh}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes boom{0%{transform:scale(0) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes wobble{0%,100%{transform:rotate(-2.5deg) scale(1)}50%{transform:rotate(2.5deg) scale(1.07)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-2vh)}}
+#win.flashy{animation:winFlash .35s steps(2) 6}
+@keyframes winFlash{50%{filter:brightness(1.8) saturate(1.4)}}
+</style></head>
+<body>
+<div id="rays"></div><div id="vig"></div>
+<div id="app">
+  <header>
+    <img id="logo" src="../../assets/logo/mascota-sticker.png" alt="" onerror="this.remove()">
+    <div class="titles">
+      <div class="kicker">Alerta en producción</div>
+      <h1 id="title"></h1>
+      <div class="sub">Se cayó producción: cada segundo cuenta</div>
+    </div>
+    <div id="clockBox">
+      <div class="label" id="clockLabel">Tiempo de caída</div>
+      <div id="clock"></div>
+    </div>
+  </header>
+  <main>
+    <div id="chart"><div id="gridlines"></div><div id="axis"></div></div>
+    <div id="ranking"><div class="rk">
+      <h2>Ranking final</h2>
+      <ol id="rkList"></ol>
+      <div class="foot2"><button id="rkClose">Cerrar</button></div>
+    </div></div>
+  </main>
+  <footer>
+    <button id="start">Iniciar</button>
+    <button id="reset" class="danger">Reiniciar</button>
+    <button id="showRk" class="undo" hidden>Ver ranking</button>
+    <button id="fs" class="undo">Pantalla completa</button>
+    <button id="sound" class="icon"></button>
+    <div class="hint" id="hint"></div>
+  </footer>
+</div>
+<div id="alarm"></div><div id="flash"></div>
+<div id="win"><div class="wrays"></div><div class="box"><div class="wt"></div><div class="k">¡Logro desbloqueado!</div>
+  <div class="t" id="winTeam"></div><div class="s" id="winSub"></div><div class="d" id="winData"></div>
+  <div class="x">Clic o Esc para cerrar</div></div></div>
+<div id="fx"></div>
+<script>
+// Configuración
+const TEAMS = ['Creeper', 'Enderman', 'Zombie', 'Skeleton', 'Wither'];
+const USD_PER_MINUTE = 15;
+const SCALE_MINUTES = 150;   // la altura disponible alcanza para 2,5 h de caída; si alguien se pasa, la escala crece
+const CRACK_EVERY_MINUTES = 15;   // cada cuánto aparece una grieta nueva en el cuadro de un equipo caído
+const VOLUME = 0.6;   // volumen general del sonido, de 0 a 1
+const STORAGE_KEY = 'hackaton-panel-costo-v1';
+const SOUND_KEY = 'hackaton-panel-sonido-v1';
+
+// Estado: todo se deriva del reloj (Date.now) para que recargar la página no pierda el conteo.
+let state = load();
+// Modo automático (publicado en el panel, con api/tablero): por equipo, si está caído y los segundos de caída que
+// lleva, según el validador; null en modo manual (archivo suelto, sin API).
+let live = null;
+// Modo automático: cuándo se tocó "Comenzar el juego" (ms; null si todavía no). El reloj grande cuenta desde ahí.
+let gameStart = null;
+let gameEnd = null;     // "Detener el juego": el reloj se frena ahí
+
+function blank() { return { startedAt: null, stoppedAt: TEAMS.map(() => null) }; }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (s && Array.isArray(s.stoppedAt)) {
+      const stoppedAt = TEAMS.map((_, i) => Number.isFinite(s.stoppedAt[i]) ? s.stoppedAt[i] : null);
+      return { startedAt: Number.isFinite(s.startedAt) ? s.startedAt : null, stoppedAt };
+    }
+  } catch (e) { /* sin almacenamiento disponible: el panel funciona en memoria */ }
+  return blank();
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// Cálculos
+// En modo automático, la caída del último dato más lo que pasó desde entonces si sigue caído.
+const liveMs = (i, now) => live[i] ? live[i].caidaS * 1000 + (live[i].caido ? Math.max(0, now - live[i].at) : 0) : 0;
+const elapsedMs = (i, now) => live ? liveMs(i, now) : state.startedAt === null ? 0 : Math.max(0, (state.stoppedAt[i] ?? now) - state.startedAt);
+const cents = ms => Math.floor(ms * USD_PER_MINUTE * 100 / 60000);
+// Penalización del equipo (api/tablero: penalidad_usd), en centavos: se suma al monto, no al tiempo de caída.
+const penalCents = i => live && live[i] ? (live[i].penalUsd || 0) * 100 : 0;
+const isRunning = i => live ? !!(live[i] && live[i].caido) : state.startedAt !== null && state.stoppedAt[i] === null;
+const allStopped = () => !live && state.startedAt !== null && state.stoppedAt.every(t => t !== null);
+// Todos arrancan juntos: el orden de llegada coincide con el orden por pérdida.
+const position = i => 1 + state.stoppedAt.filter(t => t !== null && t < state.stoppedAt[i]).length;
+
+// Formato manual: Intl no agrupa los miles en montos de 4 cifras en algunas configuraciones regionales.
+const thousands = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function money(c) {
+  return '<span class="cur">' + (c > 0 ? '−' : '') + 'US$</span>' + thousands(Math.floor(c / 100)) + ',' + String(c % 100).padStart(2, '0');
+}
+function clock(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h > 0 ? h + ':' + p(m) + ':' + p(ss) : p(m) + ':' + p(ss);
+}
+
+// Grietas: cada equipo tiene su propio dibujo, generado con una semilla fija para que no cambie al recargar.
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function crackSvg(seed) {
+  const R = rng(seed * 7919 + 13), f = n => n.toFixed(1);
+  let out = '';
+  for (let k = 0; k < 6; k++) {
+    const edge = Math.floor(R() * 4);
+    let x = edge === 1 ? 100 : edge === 3 ? 0 : R() * 100, y = edge === 0 ? 0 : edge === 2 ? 100 : R() * 100;
+    let ang = Math.atan2(50 - y, 50 - x) + (R() - .5) * 1.4, d = 'M' + f(x) + ' ' + f(y), branch = '';
+    const segs = 4 + Math.floor(R() * 3);
+    for (let s = 0; s < segs; s++) {
+      ang += (R() - .5) * 1.1;
+      const len = 8 + R() * 12;
+      x += Math.cos(ang) * len; y += Math.sin(ang) * len;
+      d += ' L' + f(x) + ' ' + f(y);
+      if (s === 1) {
+        const a2 = ang + (R() < .5 ? -1 : 1) * (.6 + R() * .6), l2 = 8 + R() * 10;
+        branch = ' M' + f(x) + ' ' + f(y) + ' L' + f(x + Math.cos(a2) * l2) + ' ' + f(y + Math.sin(a2) * l2);
+      }
+    }
+    out += '<g class="c"><path d="' + d + branch + '" stroke="#05070d" stroke-width="3.5" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + d + branch + '" stroke="rgba(255,150,150,.6)" stroke-width="1.2" vector-effect="non-scaling-stroke" transform="translate(.8 1.2)"/></g>';
+  }
+  return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke-linejoin="miter">' + out + '</svg>';
+}
+
+// Sonido sintetizado con Web Audio, imitando sonidos de Minecraft (TNT, bloque musical, orbes de experiencia
+// y subida de nivel). No usa archivos del juego y funciona sin conexión.
+// Chrome no deja reproducir audio hasta que alguien interactúa con la página: cualquier clic o tecla lo habilita.
+let audio = null, noise = null;
+let muted = (() => { try { return localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) { return false; } })();
+function unlockAudio() {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch (e) { audio = null; }
+}
+function out() {
+  if (muted || !audio || audio.state !== 'running') return null;
+  const g = audio.createGain();
+  g.gain.value = VOLUME;
+  g.connect(audio.destination);
+  return g;
+}
+function env(g, t0, attack, peak, dur) {
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+}
+function tone(dest, type, freq, t0, dur, peak) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  env(g, t0, 0.01, peak, dur);
+  o.connect(g).connect(dest);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noiseBurst(dest, t0, dur, type, freq, peak, attack) {
+  if (!noise) {
+    noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  s.buffer = noise;
+  f.type = type; f.frequency.setValueAtTime(freq, t0);
+  env(g, t0, attack, peak, dur);
+  s.connect(f).connect(g).connect(dest);
+  s.start(t0); s.stop(t0 + dur + 0.05);
+  return f;
+}
+// Mecha de TNT: siseo de ruido filtrado.
+function fuse(dest, t0, dur) {
+  const f = noiseBurst(dest, t0, dur, 'bandpass', 3800, 0.3, dur * 0.8);
+  f.Q.value = 1.2;
+}
+// Explosión: ruido grave que se apaga más un golpe de baja frecuencia.
+function explosion(dest, t0, size) {
+  const f = noiseBurst(dest, t0, 1.3 * size, 'lowpass', 2000, 0.9 * size, 0.005);
+  f.frequency.exponentialRampToValueAtTime(110, t0 + 1.1 * size);
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(95, t0);
+  o.frequency.exponentialRampToValueAtTime(30, t0 + 0.6);
+  env(g, t0, 0.01, 0.8 * size, 0.8);
+  o.connect(g).connect(dest);
+  o.start(t0); o.stop(t0 + 0.85);
+}
+// Bloque musical tipo "pling": nota con armónico y caída rápida.
+function pling(dest, freq, t0, peak) {
+  tone(dest, 'sine', freq, t0, 0.5, peak);
+  tone(dest, 'triangle', freq * 2, t0, 0.2, peak * 0.35);
+}
+// Orbe de experiencia: "ding" agudo con tono levemente aleatorio.
+function xpOrb(dest, t0) {
+  const f = 1400 * (0.7 + Math.random() * 0.6);
+  tone(dest, 'sine', f, t0, 0.22, 0.12);
+  tone(dest, 'sine', f * 1.5, t0 + 0.04, 0.18, 0.06);
+}
+// Al iniciar: se enciende la mecha y explota.
+function startSound() {
+  const dest = out(); if (!dest) return;
+  const t = audio.currentTime;
+  fuse(dest, t, 1.2);
+  explosion(dest, t + 1.2, 1);
+}
+// Cada minuto: explosión chica, alarma de bloques musicales y orbes de experiencia.
+function minuteSound() {
+  const dest = out(); if (!dest) return;
+  const t = audio.currentTime;
+  explosion(dest, t, 0.6);
+  for (let k = 0; k < 6; k++) pling(dest, k % 2 ? 740 : 988, t + 0.15 + k * 0.2, 0.22);
+  for (let k = 0; k < 6; k++) xpOrb(dest, t + 0.1 + Math.random() * 0.9);
+}
+// Al resolver: arpegio ascendente al estilo de la subida de nivel.
+function resolvedSound() {
+  const dest = out(); if (!dest) return;
+  const t = audio.currentTime;
+  [523, 659, 784, 1047, 1319].forEach((f, k) => pling(dest, f, t + k * 0.08, k === 4 ? 0.3 : 0.2));
+}
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 6 6"/><path d="m22 9-6 6"/></svg>';
+function renderSoundBtn() {
+  const b = $('sound');
+  b.innerHTML = muted ? ICON_OFF : ICON_ON;
+  b.classList.toggle('off', muted);
+  b.title = muted ? 'Activar sonido (M)' : 'Silenciar (M)';
+  b.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
+}
+
+// Trofeo en pixel art (sprite() está más abajo; las funciones se declaran antes de correr)
+const TROPHY = sprite(['KKKKKKKKKK', 'KYwYYYYYoK', 'KYwYYYYYoK', '.KYwYYYoK.', '..KYYYoK..', '...KYoK...', '....KK....', '....KK....', '..KYYYoK..', '.KKKKKKKK.'],
+  { K: '#6b3d00', Y: '#ffd23f', w: '#fff6c2', o: '#e0a000' });
+
+// Construcción
+const $ = id => document.getElementById(id);
+const chart = $('chart'), fx = $('fx');
+chart.style.setProperty('--n', TEAMS.length);
+$('title').innerHTML = '¡Perdemos <span class="hl">US$ ' + USD_PER_MINUTE + '</span> por minuto!';
+$('hint').textContent = 'Teclas 1 a ' + Math.min(TEAMS.length, 9) + ': detener equipo · F: pantalla completa · M: sonido';
+renderSoundBtn();
+
+const cols = TEAMS.map((name, i) => {
+  const lane = document.createElement('div');
+  lane.className = 'lane';
+  lane.style.gridColumn = i + 2;
+  lane.innerHTML = '<div class="bar"></div><div class="amount money"></div><div class="trophy">' + TROPHY + '</div>';
+  const foot = document.createElement('div');
+  foot.className = 'foot';
+  foot.style.gridColumn = i + 2;
+  foot.style.setProperty('--d', (-Math.random() * 5).toFixed(2) + 's');   // desfasa parpadeos y glitches entre equipos
+  foot.innerHTML = '<div class="cracks">' + crackSvg(i + 1) + '</div><div class="team"></div><div class="score"></div><div class="hearts"></div>' +
+    '<div class="meta"><span class="status"></span><span class="elapsed"></span></div><button class="stop">Detener</button>';
+  foot.querySelector('.team').textContent = name;
+  chart.append(lane, foot);
+  const btn = foot.querySelector('button');
+  btn.addEventListener('click', () => state.stoppedAt[i] === null ? stop(i) : undo(i));
+  [lane, foot].forEach(el => el.addEventListener('animationend', e => { if (e.animationName === 'shake') el.classList.remove('hit'); }));
+  return { lane, foot, btn, bar: lane.querySelector('.bar'), amount: lane.querySelector('.amount'), trophy: lane.querySelector('.trophy'),
+    status: foot.querySelector('.status'), score: foot.querySelector('.score'), elapsed: foot.querySelector('.elapsed'), hearts: foot.querySelector('.hearts'),
+    cracks: [...foot.querySelectorAll('.cracks .c')], crackN: -1, last: {}, tick: 0, min: 0 };
+});
+
+// Escala vertical
+let scaleKey = '';
+function updateScale(maxCents) {
+  const scale = Math.max(SCALE_MINUTES * USD_PER_MINUTE * 100, maxCents * 1.04);
+  const usd = scale / 100;
+  const step = [100, 250, 500, 1000, 2500, 5000, 10000, 25000].find(s => usd / s <= 6) || 50000;
+  const key = Math.round(scale) + '/' + step;
+  if (key !== scaleKey) {
+    scaleKey = key;
+    chart.style.setProperty('--step', (step / usd * 100) + '%');
+    const ax = $('axis');
+    ax.innerHTML = '';
+    for (let v = step; v < usd; v += step) {
+      const s = document.createElement('span');
+      s.style.bottom = (v / usd * 100) + '%';
+      s.textContent = '−' + thousands(v);
+      ax.appendChild(s);
+    }
+  }
+  return scale;
+}
+
+// Pixel art: monedas de oro y esmeraldas (la moneda de Minecraft)
+function sprite(rows, pal) {
+  return '<svg viewBox="0 0 10 10" shape-rendering="crispEdges">' + rows.map((r, y) =>
+    [...r].map((ch, x) => pal[ch] ? '<rect x="' + x + '" y="' + y + '" width="1.05" height="1.05" fill="' + pal[ch] + '"/>' : '').join('')).join('') + '</svg>';
+}
+const COIN = sprite(['...KKKK...', '.KKYYYYKK.', '.KYwwYYYK.', 'KYwYYYYYoK', 'KYwYYYYYoK', 'KYYYYYYYoK', 'KYYYYYYooK', '.KYYYYooK.', '.KKooooKK.', '...KKKK...'],
+  { K: '#6b3d00', Y: '#ffd23f', w: '#fff6c2', o: '#e0a000' });
+const EMERALD = sprite(['....KK....', '...KgGK...', '..KgGGGK..', '.KgwGGGgK.', 'KgwGGGGgdK', 'KgGGGGGgdK', '.KgGGGgdK.', '..KgGgdK..', '...KgdK...', '....KK....'],
+  { K: '#063d1c', g: '#4ef08f', G: '#17c55a', w: '#d6ffe6', d: '#0d8a3c' });
+const MAX_FX = 400;
+const vh = () => window.innerHeight / 100;
+
+function tipOf(c) {
+  const b = c.bar.getBoundingClientRect();
+  return { x: b.left + b.width / 2, y: b.top, w: b.width };
+}
+// Salto con gravedad: sube, cae y sale por el borde inferior de la pantalla.
+function throwSprite(x, y, w, kind) {
+  if (fx.childElementCount > MAX_FX) return;
+  const el = document.createElement('div');
+  el.className = 'gem';
+  el.innerHTML = kind === 'emerald' ? EMERALD : COIN;
+  el.style.setProperty('--s', Math.round(vh() * (kind === 'emerald' ? 4.4 : 3.4)) + 'px');
+  fx.appendChild(el);
+  const x0 = x + (Math.random() - .5) * w * .8;
+  const dx = (Math.random() - .5) * w * 2.2;
+  const up = vh() * (6 + Math.random() * 16);
+  const fall = window.innerHeight - y + vh() * 8;
+  const spin = (Math.random() < .5 ? -1 : 1) * (240 + Math.random() * 480);
+  const frames = [];
+  for (let k = 0; k <= 12; k++) {
+    const t = k / 12;
+    frames.push({ transform: 'translate(' + (x0 + dx * t) + 'px,' + (y - 4 * up * t * (1 - t) + fall * t * t) + 'px) rotate(' + spin * t + 'deg)' });
+  }
+  el.animate(frames, { duration: 1300 + Math.random() * 700, easing: 'linear' }).onfinish = () => el.remove();
+}
+// Texto que sube y se desvanece; se corre hacia adentro si se saldría por un costado de la pantalla.
+function popText(x, y, text, cls, size) {
+  const el = document.createElement('div');
+  el.className = 'pop' + (cls ? ' ' + cls : '');
+  el.style.fontSize = Math.round(vh() * size) + 'px';
+  el.textContent = text;
+  fx.appendChild(el);
+  const half = el.offsetWidth / 2, margin = vh() * 2;
+  x = Math.min(Math.max(x, half + margin), window.innerWidth - half - margin);
+  el.animate([
+    { transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(.5)', opacity: 0 },
+    { transform: 'translate(' + x + 'px,' + (y - vh() * 6) + 'px) translate(-50%,-50%) scale(1.35)', opacity: 1, offset: .18 },
+    { transform: 'translate(' + x + 'px,' + (y - vh() * 9) + 'px) translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .6 },
+    { transform: 'translate(' + x + 'px,' + (y - vh() * 15) + 'px) translate(-50%,-50%) scale(1)', opacity: 0 }
+  ], { duration: 2400, easing: 'ease-out' }).onfinish = () => el.remove();
+}
+function shake(c) {
+  [c.lane, c.foot].forEach(el => { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); });
+}
+// Destello de pantalla y sonido: si varios equipos cruzan el minuto juntos, suenan una sola vez.
+let lastAlarm = 0;
+function minuteAlarm() {
+  const now = performance.now();
+  if (now - lastAlarm < 800) return;
+  lastAlarm = now;
+  $('flash').animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 700, easing: 'ease-out' });
+  minuteSound();
+}
+// Cada minuto (US$ 15): explosión de esmeraldas y monedas, el monto perdido, sacudón, destello y sonido.
+function minuteHit(c) {
+  const t = tipOf(c);
+  popText(t.x, t.y - vh() * 10, '−US$ ' + USD_PER_MINUTE, '', 5.5);
+  for (let k = 0; k < 12; k++) throwSprite(t.x, t.y, t.w, 'emerald');
+  for (let k = 0; k < 6; k++) throwSprite(t.x, t.y, t.w, 'coin');
+  shake(c);
+  minuteAlarm();
+}
+// Dos monedas por segundo por equipo caído. Si la pestaña estuvo oculta, se ponen al día
+// los contadores sin disparar todo lo acumulado.
+function effects(i, ms) {
+  const c = cols[i], tick = Math.floor(ms / 500), min = Math.floor(ms / 60000);
+  if (tick > c.tick) { if (tick - c.tick <= 2) { const t = tipOf(c); throwSprite(t.x, t.y, t.w, 'coin'); } c.tick = tick; }
+  if (min > c.min) { if (min - c.min <= 1) minuteHit(c); c.min = min; }
+}
+function syncCounters(now) {
+  cols.forEach((c, i) => { const ms = elapsedMs(i, now); c.tick = Math.floor(ms / 500); c.min = Math.floor(ms / 60000); });
+}
+
+// Acciones
+function start() {
+  if (state.startedAt !== null) return;
+  state = blank();
+  state.startedAt = Date.now();
+  syncCounters(state.startedAt);
+  save(); render(true);
+  // El clic en Iniciar puede ser el que habilita el audio: esperar a que el contexto quede activo.
+  if (audio) audio.resume().then(startSound).catch(() => {});
+}
+function stop(i) {
+  if (live || state.startedAt === null || state.stoppedAt[i] !== null) return;
+  state.stoppedAt[i] = Date.now();
+  rankingHidden = false;
+  save(); render(true);
+  const t = tipOf(cols[i]);
+  popText(t.x, t.y - vh() * 12, TEAMS[i] + '\n¡Resuelto!', 'ok', 4.5);
+  resolvedSound();
+}
+// Deshacer: el equipo no había terminado, así que el tiempo detenido vuelve a contar.
+function undo(i) {
+  state.stoppedAt[i] = null;
+  syncCounters(Date.now());
+  save(); render(true);
+}
+let resetTimer = null;
+function reset() {
+  const b = $('reset');
+  if (!resetTimer) {
+    b.textContent = '¿Confirmar reinicio?'; b.className = 'confirm';
+    resetTimer = setTimeout(disarm, 4000);
+    return;
+  }
+  disarm();
+  state = blank(); rankingHidden = false;
+  save(); render(true);
+}
+function disarm() {
+  clearTimeout(resetTimer); resetTimer = null;
+  const b = $('reset'); b.textContent = 'Reiniciar'; b.className = 'danger';
+}
+function toggleSound() {
+  muted = !muted;
+  try { localStorage.setItem(SOUND_KEY, muted ? 'off' : 'on'); } catch (e) {}
+  renderSoundBtn();
+}
+let rankingHidden = false;
+
+// Render
+function setHtml(c, key, el, html) { if (c.last[key] !== html) { c.last[key] = html; el.innerHTML = html; } }
+function render(structural) {
+  const now = Date.now();
+  const ms = cols.map((_, i) => elapsedMs(i, now));
+  const total = i => cents(ms[i]) + penalCents(i);
+  const scale = updateScale(Math.max(...cols.map((_, i) => total(i))));
+  cols.forEach((c, i) => {
+    const v = total(i), pct = (v / scale * 100) + '%';
+    setHtml(c, 'amount', c.amount, money(v));
+    setHtml(c, 'elapsed', c.elapsed, clock(ms[i]));
+    c.bar.style.height = pct;
+    c.amount.style.bottom = pct;
+    c.trophy.style.bottom = pct;
+    const cracks = isRunning(i) ? Math.min(c.cracks.length, 2 + Math.floor(ms[i] / (CRACK_EVERY_MINUTES * 60000))) : 0;
+    if (cracks !== c.crackN) {
+      c.cracks.forEach((g, k) => g.classList.toggle('on', k < cracks));
+      if (!structural && c.crackN >= 0 && cracks > c.crackN) shake(c);
+      c.crackN = cracks;
+    }
+    if (structural) {
+      const running = isRunning(i);
+      const stopped = live ? !running && ms[i] > 0 : state.stoppedAt[i] !== null;
+      const done = !!(live && live[i] && live[i].fin);
+      [c.lane, c.foot].forEach(el => { el.classList.toggle('running', running); el.classList.toggle('stopped', stopped && !done); el.classList.toggle('done', done); });
+      c.status.textContent = running ? 'Caído' : live ? (done ? '¡Terminó! · ' + finPosition(i) + '.º' : 'En línea') : stopped ? 'Resuelto · ' + position(i) + '.º' : 'En espera';
+      c.btn.textContent = stopped ? 'Deshacer' : 'Detener';
+      c.btn.className = stopped ? 'undo' : 'stop';
+      c.btn.disabled = state.startedAt === null;
+      c.btn.hidden = !!live;   // en modo automático lo decide el validador
+    } else if (isRunning(i)) {
+      effects(i, ms[i]);
+    }
+  });
+  // En modo automático, el reloj general es el tiempo de juego, desde "Comenzar el juego".
+  const general = live ? (gameStart === null ? 0 : Math.max(0, (gameEnd === null ? now : gameEnd) - gameStart))
+    : state.startedAt === null ? 0 : (allStopped() ? Math.max(...state.stoppedAt) : now) - state.startedAt;
+  $('clock').textContent = clock(general);
+  if (structural) {
+    $('start').disabled = state.startedAt !== null;
+    $('start').hidden = $('reset').hidden = !!live;
+    document.body.classList.toggle('alarm', cols.some((_, i) => isRunning(i)));
+    const done = allStopped();
+    $('ranking').classList.toggle('show', done && !rankingHidden);
+    $('showRk').hidden = !(done && rankingHidden);
+    if (done) renderRanking(now);
+  }
+}
+function renderRanking(now) {
+  const order = TEAMS.map((_, i) => i).sort((a, b) => state.stoppedAt[a] - state.stoppedAt[b]);
+  $('rkList').innerHTML = '';
+  order.forEach(i => {
+    const ms = elapsedMs(i, now), li = document.createElement('li');
+    li.innerHTML = '<span class="pos">' + position(i) + '.º</span><span class="name"></span>' +
+      '<span class="t">' + clock(ms) + '</span><span class="money">' + money(cents(ms) + penalCents(i)) + '</span>';
+    li.querySelector('.name').textContent = TEAMS[i];
+    $('rkList').appendChild(li);
+  });
+}
+function loop() { render(false); requestAnimationFrame(loop); }
+
+// Barra de vida: los logros de cada equipo salen del tablero del panel (api/tablero, mismo origen cuando el panel se
+// abre publicado en el sitio del panel, como costo.html). Abierto como archivo suelto no hay API y no se muestran.
+const HEART = ['.OO.OO.', 'OWRORRO', 'ORRRRRO', 'ORRRRRO', '.ORRRO.', '..ORO..', '...O...'];
+const HEART_ON = { O: '#450a0a', R: '#ef4444', W: '#fecaca' };
+const HEART_OFF = { O: 'rgba(0,0,0,.55)', R: 'rgba(255,255,255,.12)', W: 'rgba(255,255,255,.12)' };
+function heart(pal, cls) {
+  return '<svg class="' + cls + '" viewBox="0 0 7 7">' + HEART.map((r, y) =>
+    [...r].map((ch, x) => pal[ch] ? '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + pal[ch] + '"/>' : '').join('')).join('') + '</svg>';
+}
+const solved = TEAMS.map(() => null);   // logros del último dibujo: el corazón que se acaba de llenar late
+const points = TEAMS.map(() => null);   // puntos del último dibujo: si suben, el contador late y salta el "+N"
+function renderPoints(i, pts) {
+  const c = cols[i], before = points[i];
+  points[i] = pts;
+  c.score.innerHTML = thousands(pts) + '<small>puntos</small>';
+  if (before !== null && pts > before) {
+    c.score.classList.remove('up'); void c.score.offsetWidth; c.score.classList.add('up');
+    const t = tipOf(c);
+    popText(t.x, t.y - vh() * 18, '+' + (pts - before), 'ok', 5);
+  }
+}
+function renderHearts(i, logros, total) {
+  const before = solved[i] === null ? logros : solved[i];
+  solved[i] = logros;
+  let html = '';
+  for (let k = 0; k < total; k++) html += k < logros ? heart(HEART_ON, 'on' + (k >= before ? ' new' : '')) : heart(HEART_OFF, 'off');
+  cols[i].hearts.innerHTML = html;
+  cols[i].hearts.title = logros + ' de ' + total + ' problemas resueltos';
+}
+// Lugar de llegada entre los que terminaron, por la hora de su último logro.
+function finPosition(i) {
+  const at = live[i].finAt;
+  return 1 + live.filter((x, k) => k !== i && x && x.fin && x.finAt < at).length;
+}
+// Fuegos artificiales: ráfagas de esmeraldas y monedas desde puntos al azar de toda la pantalla.
+function fireworks(seconds) {
+  const end = performance.now() + seconds * 1000;
+  (function burst() {
+    if (performance.now() > end) return;
+    const x = window.innerWidth * (.1 + Math.random() * .8), y = window.innerHeight * (.15 + Math.random() * .45);
+    for (let k = 0; k < 14; k++) throwSprite(x, y, vh() * 30, k % 3 ? 'coin' : 'emerald');
+    setTimeout(burst, 180 + Math.random() * 220);
+  })();
+}
+// Cohete y estallido de fuego artificial: silbido que sube, explosión y chisporroteo.
+function rocket(dest, t0, size) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(500, t0);
+  o.frequency.exponentialRampToValueAtTime(2200, t0 + 0.55);
+  env(g, t0, 0.05, 0.08, 0.6);
+  o.connect(g).connect(dest);
+  o.start(t0); o.stop(t0 + 0.65);
+  explosion(dest, t0 + 0.6, size);
+  for (let k = 0; k < 10; k++) noiseBurst(dest, t0 + 0.75 + Math.random() * 0.7, 0.05, 'highpass', 5000, 0.18, 0.002);
+}
+// Fanfarria de victoria (bloques musicales y metales sintetizados), fuegos artificiales y lluvia de orbes.
+function winSound() {
+  const dest = out(); if (!dest) return;
+  const t = audio.currentTime;
+  fuse(dest, t, 0.7);
+  explosion(dest, t + 0.7, 1.2);
+  const nota = (f, at, dur) => { tone(dest, 'square', f, t + at, dur, 0.09); tone(dest, 'triangle', f, t + at, dur, 0.25); pling(dest, f * 2, t + at, 0.12); };
+  [[392, 1.0, .18], [523, 1.2, .18], [659, 1.4, .18], [784, 1.6, .5], [659, 2.15, .18], [784, 2.35, 1.1],
+   [523, 3.6, .18], [659, 3.75, .18], [784, 3.9, .18], [1047, 4.05, 1.4]].forEach(([f, at, d]) => nota(f, at, d));
+  [1.0, 2.35, 4.05].forEach(at => explosion(dest, t + at, 0.5));
+  for (let k = 0; k < 9; k++) rocket(dest, t + 1.6 + k * 0.75 + Math.random() * 0.3, 0.45 + Math.random() * 0.35);
+  [5.6, 6.4, 7.2].forEach(at => [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => pling(dest, f, t + at + k * 0.07, 0.22)));
+  for (let k = 0; k < 40; k++) xpOrb(dest, t + 1 + Math.random() * 8);
+}
+// Un equipo resolvió todos los problemas: pantalla completa, fanfarria y fuegos artificiales. Si terminan dos a la vez,
+// se muestran de a uno.
+const wins = [];
+let winTimer = null;
+function celebrate(i) {
+  const n = live[i], pos = finPosition(i);
+  $('winTeam').textContent = TEAMS[i];
+  $('winSub').textContent = '¡Resolvió todos los problemas!';
+  const perdida = cents(liveMs(i, Date.now())) + penalCents(i);   // money() arma HTML: acá va texto
+  $('winData').textContent = pos + '.º en terminar · ' + thousands(n.puntos) + ' puntos · pérdida: US$ ' +
+    thousands(Math.floor(perdida / 100)) + ',' + String(perdida % 100).padStart(2, '0');
+  const w = $('win');
+  w.querySelector('.wt').innerHTML = TROPHY;
+  w.classList.remove('show', 'flashy'); void w.offsetWidth; w.classList.add('show', 'flashy');
+  $('flash').animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' });
+  shake(cols[i]);
+  fireworks(9);
+  winSound();
+  clearTimeout(winTimer);
+  winTimer = setTimeout(closeWin, 15000);
+}
+function closeWin() {
+  clearTimeout(winTimer);
+  $('win').classList.remove('show', 'flashy');
+  if (wins.length) setTimeout(() => celebrate(wins.shift()), 600);
+}
+
+async function loadAchievements() {
+  try {
+    const r = await fetch('api/tablero', { cache: 'no-store' });
+    if (!r.ok) return;
+    const board = await r.json();
+    const byName = Object.fromEntries(board.equipos.map(e => [e.nombre.toLowerCase(), e]));
+    TEAMS.forEach((name, i) => {
+      const e = byName[name.toLowerCase()];
+      // Un corazón por problema del evento (board.problemas), aunque todavía no le hayan sembrado ninguno. Un equipo
+      // que el tablero no trae (todavía no está activo) se muestra igual, en cero.
+      const total = board.problemas || (e && e.total) || 0;
+      const logros = e ? e.logros : 0, pts = e ? e.puntos : 0;
+      if (total) { if (solved[i] !== logros || !cols[i].hearts.innerHTML) renderHearts(i, logros, total); }
+      else { cols[i].hearts.innerHTML = ''; solved[i] = null; }
+      if (points[i] !== pts) renderPoints(i, pts);
+    });
+    // Caída según el validador: el monto crece mientras el equipo tiene un problema sin arreglar.
+    const now = Date.now(), first = live === null;
+    const next = TEAMS.map(name => {
+      const e = byName[name.toLowerCase()];
+      // fin: resolvió todos los problemas del evento; la tarjeta dice "Terminó" en lugar de "En línea".
+      return e && typeof e.caido === 'boolean' ? { caido: e.caido, caidaS: e.caida_s || 0, at: now, penalUsd: e.penalidad_usd || 0,
+        fin: !!board.problemas && e.logros >= board.problemas, finAt: e.ultimo_logro || 0, puntos: e.puntos || 0 } : null;
+    });
+    if (!first) next.forEach((n, i) => {
+      const before = live[i] && live[i].caido, after = n && n.caido;
+      const termina = n && n.fin && !(live[i] && live[i].fin);
+      if (before && !after && !termina) { const t = tipOf(cols[i]); popText(t.x, t.y - vh() * 12, TEAMS[i] + '\n¡Resuelto!', 'ok', 4.5); resolvedSound(); }
+      if (termina) wins.push(i);
+      if (!before && after) startSound();
+      // Penalización (por ejemplo, uso de IA): salta el monto sumado sobre su barra.
+      const pBefore = (live[i] && live[i].penalUsd) || 0, pAfter = (n && n.penalUsd) || 0;
+      if (pAfter > pBefore) { const t = tipOf(cols[i]); popText(t.x, t.y - vh() * 10, '−US$ ' + (pAfter - pBefore), '', 5.5); minuteAlarm(); }
+    });
+    live = next;
+    if (wins.length && !$('win').classList.contains('show')) celebrate(wins.shift());
+    gameStart = Number.isFinite(board.inicio) ? board.inicio * 1000 : null;
+    gameEnd = Number.isFinite(board.detenida) ? board.detenida * 1000 : null;
+    if (first) {
+      syncCounters(now);
+      $('hint').textContent = 'Automático: la caída la mide el validador · F: pantalla completa · M: sonido';
+      $('clockLabel').textContent = 'Tiempo de juego';
+    }
+    render(true);
+  } catch (e) { /* abierto como archivo, sin el panel: sin barra de vida */ }
+}
+
+// Pantalla completa y bloqueo de suspensión de pantalla (si el navegador lo permite)
+function toggleFs() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+
+// Eventos
+// El primer clic o tecla habilita el audio; va en captura para que suceda antes que la acción del botón.
+document.addEventListener('pointerdown', unlockAudio, true);
+document.addEventListener('keydown', unlockAudio, true);
+$('start').addEventListener('click', start);
+$('reset').addEventListener('click', reset);
+$('fs').addEventListener('click', toggleFs);
+$('sound').addEventListener('click', toggleSound);
+$('rkClose').addEventListener('click', () => { rankingHidden = true; render(true); });
+$('win').addEventListener('click', closeWin);
+$('showRk').addEventListener('click', () => { rankingHidden = false; render(true); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = /^Digit([1-9])$/.exec(e.code);
+  if (m && +m[1] <= TEAMS.length) { stop(+m[1] - 1); return; }
+  if (e.code === 'Escape' && $('win').classList.contains('show')) closeWin();
+  if (e.code === 'KeyF') toggleFs();
+  if (e.code === 'KeyM') toggleSound();
+});
+// Si el panel se abrió en otra pestaña, mantener ambas sincronizadas.
+window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { state = load(); syncCounters(Date.now()); render(true); } });
+
+syncCounters(Date.now());
+render(true);
+keepAwake();
+requestAnimationFrame(loop);
+loadAchievements();
+setInterval(loadAchievements, 5000); // el validador chequea cada ~13 s: la plata arranca y se frena con el mensaje
+</script>
+</body></html>

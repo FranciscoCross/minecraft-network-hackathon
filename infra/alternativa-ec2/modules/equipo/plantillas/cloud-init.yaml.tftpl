@@ -1,0 +1,34 @@
+#cloud-config
+# Prepara la instancia y despliega el stack. Los secretos no viajan en user_data:
+# el script los lee de Secrets Manager con el rol de la instancia.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - jq
+  - dnsutils
+  - netcat-openbsd
+  - tcpdump
+  - iptables
+  - curl
+  - gettext-base
+  - openssl
+
+write_files:
+  - path: /etc/mcnet/origen.env
+    permissions: "0600"
+    content: |
+      MCNET_BUCKET=${bucket}
+      MCNET_PAQUETE=${clave_paquete}
+      MCNET_ENTORNO=${clave_entorno}
+      MCNET_SECRETO=${secreto_arn}
+      AWS_DEFAULT_REGION=${region}
+  - path: /usr/local/sbin/mcnet-deploy
+    permissions: "0750"
+    content: |
+      ${indent(6, despliegue)}
+
+runcmd:
+  - snap install aws-cli --classic
+  - systemctl enable --now docker
+  - /usr/local/sbin/mcnet-deploy

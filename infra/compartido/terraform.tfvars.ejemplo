@@ -1,0 +1,11 @@
+# Copiar a terraform.tfvars (no se versiona) y completar con los datos reales de la organización.
+
+# El subdominio (minecraft.example.com) está en hackaton.auto.tfvars, versionado. Para otro: dominio = "...";
+# null = sin DNS (se entra por el nombre del NLB).
+
+# Alertas de AWS Budgets para la cuenta sandbox (ver el costo estimado en infra/README.md).
+# presupuesto_usd    = <monto mensual en USD>
+# avisos_presupuesto = ["<correo-de-organizacion>"]
+
+# Roles o usuarios de IAM de quienes organizan, con admin en todos los clústeres (además de quien aplica).
+# organizadores = ["arn:aws:iam::<cuenta>:role/<rol-de-organizacion>"]

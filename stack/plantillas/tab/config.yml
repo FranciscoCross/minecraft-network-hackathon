@@ -1,0 +1,134 @@
+# TAB 6.2.0 en el proxy (Velocity): lista de jugadores (Tab) de toda la red, con encabezado, servidor de
+# cada uno y rango de LuckPerms delante del nombre. Partió del config.yml por defecto del jar; se quitaron
+# los ejemplos de funciones apagadas.
+# Las réplicas del proxy se pasan los jugadores por Redis (proxy-support): sin eso, cada réplica vería solo
+# a los suyos. ${CFG_REDIS_PASSWORD} lo reemplaza la imagen itzg/mc-proxy al copiar /config a /server, con
+# la variable que sale del secreto mcnet-secretos: la contraseña no queda en el ConfigMap.
+# Sin TAB-Bridge en los servidores, los placeholders del servidor (%tps%, %world%, %health%) no existen acá.
+
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Header-&-Footer
+header-footer:
+  enabled: true
+  designs:
+    default:
+      header:
+        - ""
+        - "&6&lRED MINECRAFT"
+        - "&7Estás en &f&l%server%"
+        - ""
+      footer:
+        - ""
+        - "&7En este servidor: &f%serveronline%   &7En la red: &f%online%   &7Ping: &f%ping% ms"
+        - "&8/lobby para volver  ·  /server para cambiar de servidor"
+        - ""
+
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Tablist-name-formatting
+tablist-name-formatting:
+  enabled: true
+  disable-condition: "%server%=ninguno" # ningún servidor se llama así: activo en todos
+
+# Nombres sobre la cabeza y orden en la lista: primero admin, después moderador, después el resto.
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Nametags
+scoreboard-teams:
+  enabled: true
+  enable-collision: true
+  invisible-nametags: false
+  sorting-types:
+    - "GROUPS:admin,moderador,default"
+    - "PLACEHOLDER_A_TO_Z:%player%"
+  case-sensitive-sorting: false
+  can-see-friendly-invisibles: false
+  disable-condition: "%server%=ninguno"
+
+# Ping a la derecha del nombre.
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Playerlist-Objective
+playerlist-objective:
+  enabled: true
+  value: "%ping%"
+  fancy-value: "&7%ping% ms"
+  title: "Ping" # solo se ve en Bedrock
+  render-type: INTEGER
+  disable-condition: "%server%=ninguno"
+
+belowname-objective:
+  enabled: false
+
+prevent-spectator-effect:
+  enabled: false
+
+bossbar:
+  enabled: false
+
+# Apagado: el PvP usa el panel lateral para las bajas y el parkour para su propio marcador.
+scoreboard:
+  enabled: false
+
+layout:
+  enabled: false
+
+ping-spoof:
+  enabled: false
+
+# Todos los jugadores de la red en la lista, estén en el servidor que estén.
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Global-playerlist
+global-playerlist:
+  enabled: true
+  display-others-as-spectators: false
+  display-vanished-players-as-spectators: true
+  isolate-unlisted-servers: false
+  update-latency: true
+  spy-servers: []
+  server-groups: {}
+
+placeholders:
+  date-format: "dd/MM/yyyy"
+  time-format: "HH:mm"
+  time-offset: 0
+  register-tab-expansion: false
+  locale: es-AR
+
+# En Kubernetes, el módulo juego lo completa para que lobby-0 y lobby-1 se muestren como lobby (tiene que
+# quedar escrito así, en una línea).
+placeholder-output-replacements: {}
+
+conditions: {}
+
+placeholder-refresh-intervals:
+  default-refresh-interval: 500
+
+assign-groups-by-permissions: false
+primary-group-finding-list:
+  - admin
+  - moderador
+  - default
+permission-refresh-interval: 1000
+
+debug: false
+
+mysql:
+  enabled: false
+
+# https://github.com/NEZNAMY/TAB/wiki/Feature-guide:-Multi-server-support
+proxy-support:
+  enabled: true
+  channel-name-suffix: "mcnet"
+  type: REDIS
+  redis:
+    url: "redis://:${CFG_REDIS_PASSWORD}@redis:6379/0"
+  # Sin uso (type: REDIS); van para que TAB no avise que faltan.
+  plugin:
+    name: RedisBungee
+  rabbitmq:
+    exchange: "plugin"
+    url: "amqp://guest:guest@localhost:5672/%2F"
+
+components:
+  minimessage-support: true
+  disable-shadow-for-heads: true
+
+# Interno de TAB, no cambiar.
+config-version: 7
+
+# Permisos y grupos de LuckPerms del proxy (misma base que los servidores).
+use-bukkit-permissions-manager: false
+use-online-uuid-in-tablist: true

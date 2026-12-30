@@ -1,0 +1,17 @@
+# Archivos de terceros de la imagen: sha256, ruta (relativa a esta carpeta) y de dónde se bajó.
+# Para agregar o actualizar uno: editar esta lista, correr descargar.sh y sumar su licencia (LICENCIAS.md).
+3cce0a4922baf79bd8e1275ee5ff9f073f24675770e09b0d4be9442d513e7a6b  paper-26.2-134.jar  https://fill-data.papermc.io/v1/objects/3cce0a4922baf79bd8e1275ee5ff9f073f24675770e09b0d4be9442d513e7a6b/paper-26.2-134.jar
+9df4c14bf11034cb871d2b1edb71ec73d0a25ba9860f8b90e09600d83e48da3b  plugins/minecraft-prometheus-exporter-3.1.2.jar  https://github.com/sladkoff/minecraft-prometheus-exporter/releases/download/v3.1.2/minecraft-prometheus-exporter-3.1.2.jar
+a3464906d6c797781a29831706ebd5cdfa6d076fa094da2f0e7574b436fb9532  plugins/FancyNpcs-2.12.1.jar  https://cdn.modrinth.com/data/EeyAn23L/versions/LigxTtVw/FancyNpcs-2.12.1.jar
+111250d5e91571360f87054fbdfdb617dba5f335dfa1f51f172f308b9b8f9a6b  plugins/IP-6.0.1.jar  https://cdn.modrinth.com/data/f0CFJW6m/versions/lSysTp4T/IP-6.0.1.jar
+ac8482e306a83d039999a2a2654707cd579a93901b194485be1d45031be668f9  plugins/BentoBox-3.23.0.jar  https://cdn.modrinth.com/data/aBVLHiAW/versions/KVjeblUE/BentoBox-3.23.0.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  plugins/LuckPerms-Bukkit-5.5.71.jar  https://cdn.modrinth.com/data/Vebnzrzj/versions/b0mk8uS6/LuckPerms-Bukkit-5.5.71.jar
+d836d004c73d8163d6aad6c208e44e0e1d7944d34615a8a5b1558a20a570de84  plugins/bluemap-5.27-paper.jar  https://cdn.modrinth.com/data/swbUV1cr/versions/w7JKRF0Q/bluemap-5.27-paper.jar
+a2acef7c06ef201355cef07d591a6055dfed358ad768faaaaaf4e276865ecc97  plugins/CoreProtect-CE-24.1.jar  https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar
+530d2c7430a96a39957391b7088be144daa3108f7665896d1c23aa8dd4af32f3  plugins/Chunky-Bukkit-1.5.3.jar  https://cdn.modrinth.com/data/fALzjamp/versions/MdY6JATr/Chunky-Bukkit-1.5.3.jar
+0670a9c4367afbcb841898a4754ba6eba0dba6367c4cb159269f0957d25ae762  config/paper-global.yml  https://raw.githubusercontent.com/Shonz1/minecraft-default-configs/756b4c3911c7718acc6992a32075b59486c08851/26.2/paper-global.yml
+abf93aa72a8498289b81a563f5aef57b684198efb85973f26757ab6353b4acfe  config/paper-world-defaults.yml  https://raw.githubusercontent.com/Shonz1/minecraft-default-configs/756b4c3911c7718acc6992a32075b59486c08851/26.2/paper-world-defaults.yml
+0804b0053205f807c85cd3c4f59f07a54afb81c6ff563dd24915e3a955612c8c  plugins/Plan-5.8-build-3638.jar  https://cdn.modrinth.com/data/wJQfHhxh/versions/h1A8YZWx/Plan-5.8-build-3638.jar
+4040f6b653f5fae0f030ecd98e93c3b7db34ddf361da9a5d2141e483c3eabaa3  plugins/HuskHomes-Paper-4.11.jar  https://cdn.modrinth.com/data/J6U9o3JG/versions/MznzQDLE/HuskHomes-Paper-4.11.jar
+a72396bbd1b69636b63f990995ed1ce31df7183af275868b4d638071fd4c866a  defaults/bukkit.yml  https://raw.githubusercontent.com/Shonz1/minecraft-default-configs/756b4c3911c7718acc6992a32075b59486c08851/26.2/bukkit.yml
+85d3a58f6b2e2e6dc211ff1a298374de837bf5558776ed9712ff3d2cecf1a11e  defaults/spigot.yml  https://raw.githubusercontent.com/Shonz1/minecraft-default-configs/756b4c3911c7718acc6992a32075b59486c08851/26.2/spigot.yml

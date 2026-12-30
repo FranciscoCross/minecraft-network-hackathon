@@ -1,0 +1,215 @@
+/* Estilo de los banners del evento (tools/banners/banner.html) sobre el tema de Craftech: fondo azul con rayos,
+   títulos en Poppins 900 en mayúsculas, etiquetas pixeladas (Press Start 2P), paneles tipo inventario de Minecraft y
+   cápsulas blancas. Las fuentes están en fuentes/ (licencia OFL): el deck funciona sin internet. */
+@font-face { font-family: P; font-weight: 600; src: url(fuentes/poppins-latin-600-normal.woff2); }
+@font-face { font-family: P; font-weight: 700; src: url(fuentes/poppins-latin-700-normal.woff2); }
+@font-face { font-family: P; font-weight: 800; src: url(fuentes/poppins-latin-800-normal.woff2); }
+@font-face { font-family: P; font-weight: 900; src: url(fuentes/poppins-latin-900-normal.woff2); }
+@font-face { font-family: PX; src: url(fuentes/press-start-2p-latin-400-normal.woff2); }
+
+:root {
+	--azul: #2e6be6;
+	--rayo: #3a78ef;
+	--azul-hondo: #1f4fd1;
+	--panel: #14204a;
+	--panel-borde: #0b1230;
+	--panel-luz: #2b3d7a;
+	--sombra: rgba(20, 50, 150, 0.35);
+	--amarillo: #ffd23f;
+	--verde: #86efac;
+	--rojo: #ef4444;
+	--claro: #e3ecff;
+	--suave: #c7d6ff;
+}
+
+/* ---- Fondo: azul con rayos y viñeta, como los banners */
+.reveal-viewport {
+	background: var(--azul);
+}
+.reveal-viewport::before {
+	content: "";
+	position: fixed;
+	inset: -60vmax;
+	background: repeating-conic-gradient(from 0deg at 50% 50%, var(--rayo) 0deg 5deg, var(--azul) 5deg 10deg);
+	transform: translate(18vw, -4vh);
+	z-index: 0;
+}
+.reveal-viewport::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	background: radial-gradient(ellipse at 70% 45%, rgba(255, 255, 255, 0) 30%, rgba(16, 48, 150, 0.35) 100%);
+	z-index: 0;
+	pointer-events: none;
+}
+.reveal { z-index: 1; font-family: P, sans-serif; font-weight: 600; color: #fff; }
+
+/* ---- Títulos */
+.reveal h1, .reveal h2, .reveal h3 {
+	font-family: P, sans-serif;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: #fff;
+	letter-spacing: -0.005em;
+	text-shadow: 0 6px 0 var(--sombra);
+}
+.reveal h2 { font-size: 1.35em; margin-bottom: 0.55em; }
+.reveal h3 { font-size: 1em; font-weight: 800; }
+.reveal h2::after, .reveal h1.accented::after { display: none; }
+.reveal .hl { color: var(--amarillo); }
+
+/* Etiqueta chica arriba del título (la "kicker" de los banners) */
+.reveal .eyebrow, .reveal .kicker {
+	font-family: P, sans-serif;
+	font-weight: 600;
+	font-size: 0.55em;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--claro);
+	margin-bottom: 0.4em;
+}
+
+/* ---- Portadas */
+.reveal section.title-slide h1 { font-size: 2.5em; line-height: 1.02; margin: 0; }
+.reveal .capsula {
+	display: inline-block;
+	margin-top: 0.9em;
+	background: #fff;
+	color: var(--azul-hondo);
+	font-weight: 700;
+	font-size: 0.6em;
+	padding: 0.35em 1.2em;
+	border-radius: 999px;
+	letter-spacing: 0.02em;
+	box-shadow: 0 6px 0 var(--sombra);
+}
+/* La mascota arriba del texto, como en los banners */
+.reveal .mascota {
+	display: block;
+	height: 110px;
+	margin: 0 0 0.4em -0.15em;
+	filter: drop-shadow(0 6px 0 var(--sombra));
+}
+
+/* ---- Texto */
+.reveal p, .reveal li { color: #fff; }
+.reveal .muted { color: var(--suave); }
+.reveal em.cyan { color: var(--amarillo); font-style: normal; font-weight: 700; }
+.reveal strong, .reveal b { color: #fff; font-weight: 800; }
+.reveal code { font-family: PX, monospace; font-size: 0.7em; color: var(--amarillo); background: none; }
+.reveal ul { list-style: none; }
+.reveal ul li::before {
+	content: "";
+	display: inline-block;
+	width: 0.42em;
+	height: 0.42em;
+	margin: 0 0.55em 0.08em -1em;
+	background: var(--amarillo);
+	box-shadow: 2px 2px 0 var(--panel-borde);
+}
+
+/* ---- Paneles (tarjetas): el inventario de los banners */
+.reveal .ct-card {
+	background: var(--panel);
+	border: 6px solid var(--panel-borde);
+	border-radius: 0;
+	box-shadow: inset 4px 4px 0 var(--panel-luz), 8px 10px 0 var(--sombra);
+	padding: 0.7em 0.8em;
+}
+.reveal .ct-card .num {
+	font-family: PX, monospace;
+	font-size: 0.42em;
+	color: var(--amarillo);
+	letter-spacing: 0.04em;
+	margin-bottom: 0.7em;
+}
+.reveal .ct-card .ct-title { font-family: P, sans-serif; font-weight: 800; color: #fff; }
+.reveal .ct-card p.muted, .reveal .ct-card .small { color: var(--suave); }
+.reveal .ct-card.tentative { border-color: #7f1d1d; box-shadow: inset 4px 4px 0 #3b1d3a, 8px 10px 0 var(--sombra); }
+.reveal .ct-card.tentative .num { color: #fca5a5; }
+
+/* ---- Traza con comandos: paso, pregunta, comando y resultado por fila */
+.reveal .traza { display: grid; grid-template-columns: 1.6em 1fr 2.9fr 1.4fr; gap: 0.45em 0.7em; align-items: center; font-size: 0.4em; color: var(--claro); text-align: left; }
+.reveal .traza .paso { font-weight: 900; color: var(--amarillo); font-size: 1.4em; text-align: center; }
+.reveal .traza pre { margin: 0; border-width: 3px; box-shadow: 4px 5px 0 var(--sombra); }
+.reveal .traza pre code { font-size: 0.95em; padding: 0.4em 0.6em; white-space: pre; }
+.reveal .traza .mal { color: #fca5a5; }
+
+/* ---- Terminal: comandos y salida como se ven al correrlos */
+.reveal pre.terminal { font-size: 0.42em; margin: 0 auto; width: 92%; }
+.reveal pre.terminal code { display: block; color: var(--claro); padding: 0.8em 1em; line-height: 1.35; white-space: pre; }
+.reveal pre.terminal .pr { color: var(--amarillo); font-weight: 700; }
+.reveal pre.terminal .com { color: #8fa3d9; }
+.reveal pre.terminal .mal { color: #fca5a5; }
+.reveal pre.terminal .ok { color: var(--verde); }
+
+/* Llamado al pie: cápsula blanca, como la fecha de los banners */
+.reveal .ct-objective {
+	background: #fff;
+	color: var(--azul-hondo);
+	border: none;
+	border-radius: 22px;
+	padding: 0.55em 1em;
+	box-shadow: 0 6px 0 var(--sombra);
+	font-weight: 700;
+}
+.reveal .ct-objective span {
+	font-family: PX, monospace;
+	font-size: 0.62em;
+	color: var(--azul);
+	letter-spacing: 0.04em;
+	margin-bottom: 0.45em;
+}
+.reveal .ct-objective strong { color: var(--azul-hondo); font-weight: 900; }
+.reveal .ct-objective code { color: var(--azul-hondo); }
+
+.reveal .ct-confirm-tag {
+	font-family: PX, monospace;
+	font-size: 0.5em;
+	color: #fff;
+	background: var(--rojo);
+	border: none;
+	border-radius: 0;
+	padding: 0.4em 0.6em;
+	box-shadow: 3px 3px 0 #7f1d1d;
+	vertical-align: middle;
+}
+
+/* Tablas y bloques de código: también paneles */
+.reveal table.compacta { background: var(--panel); border: 6px solid var(--panel-borde); box-shadow: 8px 10px 0 var(--sombra); }
+.reveal table.compacta th { color: var(--amarillo); font-family: PX, monospace; font-size: 0.75em; }
+.reveal table.compacta td { color: #fff; border-bottom-color: var(--panel-luz); }
+.reveal table.compacta tr.gana td { color: #fca5a5; }
+.reveal pre { background: var(--panel); border: 6px solid var(--panel-borde); box-shadow: 8px 10px 0 var(--sombra); width: auto; }
+.reveal pre code { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 0.85em; color: var(--verde); background: none; max-height: none; }
+
+/* Imágenes: con marco de panel */
+.reveal .imagen-clara, .reveal img.captura { border: 6px solid var(--panel-borde); box-shadow: 8px 10px 0 var(--sombra); border-radius: 0; }
+
+/* Sprites dibujados por sprites.js */
+.reveal svg.deco { position: absolute; overflow: visible; pointer-events: none; }
+
+/* Controles y número de diapositiva sobre el azul */
+.reveal .controls { color: #fff; }
+.reveal .progress { color: var(--amarillo); }
+.reveal .slide-number { font-family: PX, monospace; font-size: 11px; background: var(--panel); color: #fff; }
+
+/* Descripción de la falla, arriba de la primera filmina de cada bloque de la retrospectiva */
+.reveal p.falla {
+	font-size: 0.44em;
+	line-height: 1.4;
+	margin: -0.5em 0 0.6em;
+	padding: 0.4em 0.8em;
+	background: var(--panel);
+	border-left: 6px solid var(--amarillo);
+	color: var(--claro);
+}
+.reveal p.falla strong { color: var(--amarillo); }
+.reveal p.falla code { font-family: "DejaVu Sans Mono", Menlo, monospace; font-size: 0.95em; }
+
+/* Celda con el valor equivocado de una falla (por ejemplo, el origen de una regla) */
+.reveal table.compacta td.mal { color: #fca5a5; }
+
+/* Retrospectiva: el título es la causa de la falla, más largo que un título común */
+.reveal h2.causa { font-size: 1.15em; }
+

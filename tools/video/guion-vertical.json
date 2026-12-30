@@ -1,0 +1,118 @@
+{
+  "_": "Guion del video vertical para Craftech (60 s, 1080x1920, 30 fps). Cada escena es un tramo del video real del evento (video, desde) con un texto encima (escena HTML transparente), una escena HTML completa (html) o el tablero capturado (tablero). Los cortes caen en tiempos de la música (120 BPM: un tiempo cada 0,5 s).",
+  "escenas_html": "escenas.html",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "musica": [
+    [
+      0,
+      4,
+      "intro"
+    ],
+    [
+      4,
+      20,
+      "groove"
+    ],
+    [
+      20,
+      40,
+      "melodia"
+    ],
+    [
+      40,
+      44,
+      "tension"
+    ],
+    [
+      44,
+      45,
+      "redoble"
+    ],
+    [
+      45,
+      53,
+      "festejo"
+    ],
+    [
+      53,
+      57,
+      "melodia"
+    ],
+    [
+      57,
+      60,
+      "final"
+    ]
+  ],
+  "escenas": [
+    {
+      "id": "alerta",
+      "dur": 3.5,
+      "video": 31.7,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "evento",
+      "dur": 5.5,
+      "video": 0.0,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "arquitectura",
+      "dur": 6,
+      "html": true
+    },
+    {
+      "id": "fallas",
+      "dur": 6,
+      "html": true
+    },
+    {
+      "id": "canal",
+      "dur": 7,
+      "html": true
+    },
+    {
+      "id": "teclado",
+      "dur": 3,
+      "video": 14.4,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "orienta",
+      "dur": 3,
+      "video": 17.9,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "herramientas",
+      "dur": 3,
+      "video": 38.0,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "roles",
+      "dur": 3,
+      "video": 40.6,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "tablero",
+      "dur": 5,
+      "tablero": true
+    },
+    {
+      "id": "festejo",
+      "dur": 8,
+      "video": 52.05,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "cierre",
+      "dur": 7,
+      "html": true
+    }
+  ]
+}

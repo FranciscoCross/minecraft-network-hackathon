@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+		/>
+
+		<title>Hackatón Minecraft</title>
+
+		<link rel="stylesheet" href="dist/reset.css" />
+		<link rel="stylesheet" href="dist/reveal.css" />
+		<link rel="stylesheet" href="dist/theme/craftech.css" id="theme" />
+		<!-- El estilo de los banners del evento, encima del tema de Craftech -->
+		<link rel="stylesheet" href="estilo.css" />
+
+		<!-- Theme used for syntax highlighted code -->
+		<link rel="stylesheet" href="dist/plugin/highlight/monokai.css" />
+		<style>
+			.reveal svg text { font-family: P, sans-serif; font-weight: 700; }
+			.reveal table.compacta { font-size: 0.5em; border-collapse: collapse; margin: 0; }
+			.reveal table.compacta th, .reveal table.compacta td { padding: 0.3em 0.8em; border-bottom: 2px solid; text-align: left; }
+			.reveal section.title-slide .texto { width: 62%; }
+		</style>
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+
+				<!-- ============================================================ PORTADA -->
+				<section class="title-slide">
+					<img class="mascota" src="img/mascota-sticker.png" alt="" />
+					<div class="texto">
+						<div class="kicker">Taller de networking de Craftech</div>
+						<h1>Hackatón<br /><span class="hl">Minecraft</span></h1>
+					</div>
+					<svg class="deco" data-deco="red" viewBox="0 0 700 760" style="right: -10px; top: 40px; width: 470px; height: 510px"></svg>
+				</section>
+
+				<!-- ============================================================ 1. EL TALLER Y LA HISTORIA -->
+				<section>
+					<svg class="deco" data-deco="pasto" viewBox="0 0 124 120" style="right: 10px; top: -10px; width: 86px; height: 84px"></svg>
+					<div class="kicker">El taller</div>
+					<h2>No es una <span class="hl">charla</span></h2>
+					<p style="font-size: 0.75em">
+						En lugar de escuchar, van a <strong>encontrar y arreglar problemas reales</strong> en una infraestructura de AWS, en equipo.
+					</p>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>AL FINAL</span>
+						Repasamos juntos los temas de networking que aparecieron, con lo que encontraron.
+					</div>
+				</section>
+
+				<section>
+					<svg class="deco" data-deco="roto" viewBox="0 0 124 180" style="right: 10px; top: -30px; width: 74px; height: 108px"></svg>
+					<div class="kicker">La historia</div>
+					<h2>Soporte para un <span class="hl">evento</span></h2>
+					<div class="ct-cards" style="font-size: 0.75em">
+						<div class="ct-card">
+							<div class="num">EL CLIENTE</div>
+							<div class="ct-title">Una red de Minecraft</div>
+							<p class="muted small">Opera servidores de Minecraft en AWS para su comunidad de jugadores.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">HOY</div>
+							<div class="ct-title">Tiene un evento</div>
+							<p class="muted small">Sus jugadores van a entrar toda la tarde, y el servicio no puede fallar. (Va a fallar.)</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">USTEDES</div>
+							<div class="ct-title">Son el soporte</div>
+							<p class="muted small">El equipo de Craftech que contrató para el evento. Cada equipo opera su propia copia del servicio.</p>
+						</div>
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>LA CONSIGNA</span>
+						Que los jugadores puedan entrar y jugar. Cuando algo falle: encontrar la causa, arreglarla y explicarle al cliente qué pasó.
+					</div>
+				</section>
+
+				<!-- ============================================================ 2. DINÁMICA -->
+				<section>
+					<svg class="deco" data-deco="bicho" viewBox="0 0 72 72" style="right: 10px; top: 0; width: 64px; height: 64px"></svg>
+					<div class="kicker">La dinámica</div>
+					<h2>Cómo se <span class="hl">juega</span></h2>
+					<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.55em; font-size: 0.78em">
+						<div class="ct-card">
+							<div class="num">PASO 1</div>
+							<div class="ct-title">El cliente reporta</div>
+							<p class="muted small">Un problema por vez, en el canal del cliente.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">PASO 2</div>
+							<div class="ct-title">Diagnostican</div>
+							<p class="muted small">Con la consola de AWS, CloudShell y Grafana.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">PASO 3</div>
+							<div class="ct-title">Arreglan</div>
+							<p class="muted small">El arreglo cuenta en cuanto el validador lo ve funcionando (chequea cada unos 15 segundos).</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">PASO 4</div>
+							<div class="ct-title">Explican</div>
+							<p class="muted small">El cliente pide qué pasó. Sin respuesta, no hay próximo problema.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">PASO 5</div>
+							<div class="ct-title">Sigue el próximo</div>
+							<p class="muted small">Cada equipo recibe los problemas en otro orden.</p>
+						</div>
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>DE A UNO</span>
+						Los problemas llegan de a uno y en otro orden para cada equipo: copiar al equipo de al lado no sirve.
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 0.6em">
+						<span>ROLES</span>
+						En cada problema, una persona en el teclado, otra que orienta y otra que le escribe al cliente. Rotan con cada problema, y quien más sabe orienta: no toca el teclado.
+					</div>
+				</section>
+
+				<section>
+					<svg class="deco" data-deco="lupa" viewBox="0 0 112 112" style="right: 10px; top: 0; width: 64px; height: 64px"></svg>
+					<div class="kicker">La dinámica</div>
+					<h2>El canal del <span class="hl">cliente</span></h2>
+					<div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 1em; align-items: center">
+						<img src="img/canal.png" class="captura" alt="Canal del cliente con un mensaje de bienvenida" style="margin: 0" />
+						<ul style="font-size: 0.46em">
+							<li>Ahí escribe el cliente cuando algo no funciona para sus jugadores, a veces con una captura.</li>
+							<li><strong>Activar avisos</strong>: suena y avisa en el navegador con cada mensaje nuevo.</li>
+							<li>Con el arreglo funcionando, en segundos, el cliente agradece y pide una explicación.</li>
+							<li>Mientras el problema sigue, el cliente insiste a los 10 y a los 15 minutos.</li>
+							<li>Si no le responden la explicación, no llega el próximo problema.</li>
+							<li>El jurado lee las respuestas: <em class="cyan">qué notaron los jugadores, la causa, qué la confirma, qué cambiaron y cómo evitar que se repita</em>.</li>
+						</ul>
+					</div>
+				</section>
+
+				<section>
+					<svg class="deco" data-deco="vidas" viewBox="0 0 610 42" style="right: 10px; top: 14px; width: 300px; height: 21px"></svg>
+					<div class="kicker">La dinámica</div>
+					<h2>Los <span class="hl">puntos</span></h2>
+					<div class="ct-card" style="font-size: 0.75em">
+						<ul class="small">
+							<li><em class="cyan">100, 200 o 300</em> según la dificultad.</li>
+							<li>Un <strong>atajo</strong> (hacer desaparecer el síntoma por un camino que no arregla la causa, por ejemplo, una regla que deja pasar todo en lugar de corregir la que está mal) vale la mitad.</li>
+							<li>En la pantalla de las pérdidas, cada equipo tiene sus <strong>puntos</strong> y una <strong>barra de vida</strong>: un corazón por problema, que se llena cuando lo resuelven. No dice cuál resolvieron.</li>
+						</ul>
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>CÓMO SE GANA</span>
+						La mejor explicación del diagnóstico, incluido el mensaje al cliente. Los puntos y el tiempo desempatan.
+					</div>
+				</section>
+
+				<!-- ============================================================ 3. ACCESOS -->
+				<section>
+					<svg class="deco" data-deco="pico" viewBox="0 0 112 112" style="right: 10px; top: 0; width: 64px; height: 64px"></svg>
+					<div class="kicker">Sus accesos</div>
+					<h2>Su <span class="hl">inventario</span></h2>
+					<div class="ct-card" style="font-size: 0.75em">
+						<div class="num">POR MENSAJE DIRECTO</div>
+						<div class="ct-title">Archivo de acceso</div>
+						<ul class="small">
+							<li>Usuario y contraseña de la consola de AWS del equipo</li>
+							<li>Enlace al canal del cliente</li>
+							<li>Grafana y el mapa web</li>
+							<li>Direcciones del juego</li>
+							<li>El diagrama de la arquitectura y cómo funciona cada componente del servicio</li>
+						</ul>
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>OJO</span>
+						El archivo es de su equipo: no lo compartan con otros equipos.
+					</div>
+				</section>
+
+				<section>
+					<div class="kicker">Sus accesos</div>
+					<h2>Sus permisos en <span class="hl">AWS</span></h2>
+					<p class="muted" style="font-size: 0.55em; margin: 0 0 0.6em">Con el usuario de la consola de su equipo:</p>
+					<div class="ct-cards" style="font-size: 0.72em">
+						<div class="ct-card">
+							<div class="num">PUEDEN MIRAR</div>
+							<div class="ct-title">Casi todo</div>
+							<ul class="small">
+								<li>La red de toda la cuenta, también la de otros equipos</li>
+								<li>Todo el clúster de Kubernetes</li>
+								<li>Grafana, métricas y logs</li>
+							</ul>
+						</div>
+						<div class="ct-card">
+							<div class="num">PUEDEN CAMBIAR</div>
+							<div class="ct-title">Solo lo de su equipo</div>
+							<ul class="small">
+								<li>La red y los balanceadores etiquetados con el nombre de su equipo</li>
+								<li>Sus registros DNS</li>
+								<li>El namespace <code>juego</code> del clúster y el Ingress de Grafana</li>
+							</ul>
+						</div>
+						<div class="ct-card tentative">
+							<div class="num">NO PUEDEN</div>
+							<div class="ct-title">Fuera de alcance</div>
+							<ul class="small">
+								<li>S3, Secrets Manager e IAM</li>
+								<li>Cambiar las etiquetas de los recursos</li>
+								<li>Crear o borrar instancias, clústeres o balanceadores</li>
+							</ul>
+						</div>
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>PARA DIAGNOSTICAR</span>
+						Pueden mirar casi todo, pero cambiar solo lo de su equipo.
+					</div>
+				</section>
+
+				<!-- ============================================================ 4. EL CLIENTE -->
+				<section class="title-slide">
+					<img class="mascota" src="img/mascota-sticker.png" alt="" />
+					<div class="texto">
+						<div class="kicker">Para quién trabajan hoy</div>
+						<h1>Conozcan al<br /><span class="hl">cliente</span></h1>
+						<div class="capsula">LEAF CRAFT · RED DE MINECRAFT EN AWS</div>
+					</div>
+					<svg class="deco" data-deco="servidor" viewBox="0 0 124 120" style="right: 210px; top: 120px; width: 190px; height: 184px"></svg>
+					<svg class="deco" data-deco="pasto" viewBox="0 0 124 120" style="right: 30px; top: 260px; width: 190px; height: 184px"></svg>
+				</section>
+
+				<section>
+					<div class="kicker">El cliente</div>
+					<h2>Nuestro <span class="hl">servicio</span></h2>
+					<div class="ct-cards" style="font-size: 0.72em">
+						<div class="ct-card">
+							<div class="num">MUNDOS</div>
+							<div class="ct-title">Un lobby y cuatro mundos</div>
+							<p class="muted small">Survival, Skyblock, PvP y Minijuego. Los jugadores entran al lobby y desde ahí eligen a dónde ir.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">JUGADORES</div>
+							<div class="ct-title">PC, celular, tablet y consola</div>
+							<p class="muted small">Desde la computadora con <em class="cyan">Minecraft Java</em>, y desde celulares, tablets y consolas con <em class="cyan">Minecraft Bedrock</em>.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">WEB</div>
+							<div class="ct-title">Mapa del Survival</div>
+							<p class="muted small">Un mapa del mundo Survival que los jugadores miran en el navegador. Lo genera BlueMap, un plugin que corre dentro del servidor Survival.</p>
+						</div>
+					</div>
+					<div class="ct-objective" style="font-size: 0.58em; margin-top: 1em">
+						<span>LO QUE ESPERAMOS</span>
+						Que los jugadores puedan entrar y jugar, y que nos expliquen en palabras simples qué pasó cada vez que algo falle.
+					</div>
+				</section>
+
+				<section>
+					<div class="kicker">El cliente</div>
+					<h2><span class="hl">Arquitectura</span></h2>
+					<!-- El diagrama de docs/img con letra más grande (ver README), recortado sin su título propio (viewBox) -->
+					<svg class="imagen-clara" viewBox="25 105 1880 905" role="img" aria-label="Arquitectura del servicio de cada equipo" style="display: block; width: 1160px; height: 558px; margin: 0 auto; background: #fff">
+						<image href="img/arquitectura-servicio.svg" x="0" y="0" width="1920" height="1030" />
+					</svg>
+				</section>
+
+				<section class="title-slide">
+					<img class="mascota" src="img/mascota-sticker.png" alt="" />
+					<div class="texto">
+						<div class="kicker">El cliente está por escribir</div>
+						<h1>¡A <span class="hl">jugar</span>!</h1>
+						<div class="capsula">CADA ERROR ENCONTRADO ES UN LOGRO</div>
+					</div>
+					<svg class="deco" data-deco="roto" viewBox="0 0 124 180" style="right: 200px; top: 70px; width: 200px; height: 290px"></svg>
+					<svg class="deco" data-deco="pico" viewBox="0 0 112 112" style="right: 60px; top: 330px; width: 140px; height: 140px"></svg>
+				</section>
+
+				<!-- ============================================================ 5. RETROSPECTIVA -->
+				<section class="title-slide">
+					<img class="mascota" src="img/mascota-sticker.png" alt="" />
+					<div class="texto">
+						<div class="kicker">Retrospectiva</div>
+						<h1>Lo que<br /><span class="hl">vimos</span></h1>
+						<div class="capsula">TCP/IP · DNS · HTTP · PUERTOS · PING Y TELNET</div>
+					</div>
+					<svg class="deco" data-deco="lupa" viewBox="0 0 112 112" style="right: 180px; top: 110px; width: 200px; height: 200px"></svg>
+					<svg class="deco" data-deco="bicho" viewBox="0 0 72 72" style="right: 60px; top: 320px; width: 130px; height: 130px"></svg>
+					<aside class="notes">No mostrar antes del cierre: desde aquí, las diapositivas tienen las soluciones.</aside>
+				</section>
+
+				<section>
+					<div class="kicker">1 · No entra nadie al juego</div>
+					<h2 class="causa">SG del NLB abierto a una sola <span class="hl">IP</span></h2>
+					<p class="falla"><strong>La falla:</strong> El security group del NLB solo dejaba entrar a la IP de la organización: desde cualquier otro lado no entraba nadie, ni Java ni Bedrock. Se arregla con las dos reglas desde 0.0.0.0/0.</p>
+					<!-- sg-nlb: loadBalancerSourceRanges del Service juego con una sola IP (la de la organización, infra/ip-organizacion);
+					     Auto Mode la copia al SG del NLB, para TCP 25565 y UDP 19132. Las sondas del cliente salen de AWS: para él no
+					     entra nadie. La IP de la organización es la de infra/ip-organizacion; la del NLB, de ejemplo de documentación (RFC 5737). -->
+					<svg viewBox="0 0 1200 200" style="display: block; width: 100%; margin: 0 auto">
+						<defs>
+							<marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3ecff" /></marker>
+							<marker id="s2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#86efac" /></marker>
+						</defs>
+						<g font-size="20" fill="#ffffff" text-anchor="middle">
+							<rect x="10" y="20" width="170" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="95" y="62">Jugador</text><text x="95" y="88" font-size="15" fill="#c7d6ff">cualquier IP</text>
+							<rect x="235" y="20" width="310" height="100" fill="#14204a" stroke="#ffd23f" stroke-width="5" /><text x="390" y="52" font-size="18">Security group del NLB</text><text x="390" y="77" font-size="15" fill="#ffd23f">¿el origen está permitido?</text><text x="390" y="102" font-size="15" fill="#fca5a5">con la falla: lo descarta</text>
+							<rect x="595" y="20" width="150" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="670" y="62">NLB</text><text x="670" y="88" font-size="15" fill="#c7d6ff">balanceador</text>
+							<rect x="800" y="20" width="160" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="880" y="62">Proxy</text><text x="880" y="88" font-size="15" fill="#c7d6ff">pod</text>
+							<rect x="1020" y="20" width="170" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="1105" y="62">Lobby</text><text x="1105" y="88" font-size="15" fill="#c7d6ff">pod</text>
+						</g>
+						<g stroke="#e3ecff" stroke-width="4" fill="none" marker-end="url(#s1)">
+							<path d="M180,70 L231,70" /><path d="M745,70 L796,70" /><path d="M960,70 L1016,70" />
+						</g>
+						<!-- El corte: el SG descarta el paquete y no avisa -->
+						<path d="M545,70 L591,70" stroke="#ef4444" stroke-width="4" stroke-dasharray="8 6" fill="none" />
+						<g stroke="#ef4444" stroke-width="5"><path d="M556,58 L580,82" /><path d="M580,58 L556,82" /></g>
+						<!-- Solo la organización pasaba -->
+						<path d="M390,120 L390,178 L670,178 L670,124" stroke="#86efac" stroke-width="3" fill="none" marker-end="url(#s2)" />
+						<text x="690" y="184" font-size="16" fill="#86efac">solo pasaba la IP de la organización (203.0.113.10)</text>
+					</svg>
+					<table class="compacta" style="font-size: 0.42em; width: 92%; margin: 0.5em auto 0">
+						<tr><th colspan="4">REGLAS DE ENTRADA DEL SECURITY GROUP DEL NLB</th></tr>
+						<tr><th>PROTOCOLO</th><th>PUERTO</th><th>ORIGEN CON LA FALLA</th><th>ORIGEN ARREGLADO</th></tr>
+						<tr><td>TCP (Java)</td><td>25565</td><td class="mal">203.0.113.10/32: solo la organización</td><td>0.0.0.0/0: cualquiera</td></tr>
+						<tr><td>UDP (Bedrock)</td><td>19132</td><td class="mal">203.0.113.10/32: solo la organización</td><td>0.0.0.0/0: cualquiera</td></tr>
+					</table>
+					<pre class="terminal" style="font-size: 0.34em; margin: 0.5em auto 0; width: 92%"><code class="nohighlight" data-noescape><span class="pr">$</span> dig +short play.creeper.minecraft.example.com
+198.51.100.20                <span class="ok">← el nombre resuelve a la IP del NLB: el DNS está bien</span>
+<span class="pr">/ #</span> nc -vz -w 5 play.creeper.minecraft.example.com 25565
+<span class="mal">nc: play.creeper.minecraft.example.com (198.51.100.20:25565): Connection timed out</span>
+<span class="com"># Ni siquiera un rechazo: algo descarta el paquete en el camino. El ping no sirve: el NLB no contesta ICMP.</span></code></pre>
+				</section>
+
+				<section>
+					<div class="kicker">2 · No se entra por la dirección habitual</div>
+					<h2 class="causa">SRV apuntando a otro <span class="hl">puerto</span></h2>
+					<p class="falla"><strong>La falla:</strong> El registro SRV tenía el puerto 25566, pero el balanceador del juego (NLB) solo escucha en el 25565, el puerto de Minecraft Java. Por la dirección habitual no entraba nadie; por <code>play.</code> con el 25565 escrito a mano, sí.</p>
+					<div class="ct-card" style="font-size: 0.6em; margin: -0.3em 0 0.3em">
+						<div class="num">REGISTRO SRV</div>
+						<p class="small" style="margin: 0">SRV = <em class="cyan">service record</em> (registro de servicio): un registro DNS que dice en qué servidor y en qué puerto funciona un servicio. El jugador escribe solo el nombre, sin puerto, y el juego averigua con el SRV adónde conectarse.</p>
+					</div>
+					<!-- El SRV de un equipo (infra/equipo/dns.tf): cómo se arma y adónde manda -->
+					<svg viewBox="0 0 1200 300" style="width: 82%">
+						<defs>
+							<marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3ecff" /></marker>
+						</defs>
+						<g font-size="14" fill="#ffd23f" letter-spacing="1.5">
+							<text x="10" y="18">EL REGISTRO DEL EQUIPO · NOMBRE</text><text x="640" y="18">VALOR</text><text x="10" y="148">ADÓNDE MANDA AL JUGADOR</text>
+						</g>
+						<g font-size="19" fill="#ffffff" text-anchor="middle">
+							<rect x="10" y="30" width="150" height="54" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="85" y="64">_minecraft</text>
+							<rect x="170" y="30" width="80" height="54" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="210" y="64">_tcp</text>
+							<rect x="260" y="30" width="340" height="54" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="430" y="63" font-size="16">creeper.minecraft.example.com</text>
+							<rect x="640" y="30" width="60" height="54" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="670" y="64">0</text>
+							<rect x="710" y="30" width="60" height="54" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="740" y="64">5</text>
+							<rect x="780" y="30" width="100" height="54" fill="#14204a" stroke="#ffd23f" stroke-width="5" /><text x="830" y="64" fill="#ffd23f">25565</text>
+							<rect x="890" y="30" width="300" height="54" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="1040" y="56" font-size="15">play.creeper.minecraft.</text><text x="1040" y="75" font-size="15">example.com</text>
+						</g>
+						<g font-size="14" fill="#c7d6ff" text-anchor="middle">
+							<text x="85" y="104">el servicio</text><text x="210" y="104">el protocolo</text><text x="430" y="104">el dominio: lo que escribe el jugador</text>
+							<text x="670" y="104">prioridad</text><text x="740" y="104">peso</text><text x="830" y="104" fill="#ffd23f">puerto</text><text x="1040" y="104">destino: a qué servidor ir</text>
+						</g>
+						<g font-size="16" fill="#ffffff" text-anchor="middle">
+							<rect x="10" y="160" width="260" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="140" y="188" fill="#ffd23f" font-size="14">1 · EL JUGADOR ESCRIBE</text><text x="140" y="222" font-size="13">creeper.minecraft.example.com</text>
+							<rect x="320" y="160" width="270" height="100" fill="#14204a" stroke="#ffd23f" stroke-width="5" /><text x="455" y="188" fill="#ffd23f" font-size="14">2 · EL JUEGO PREGUNTA POR</text><text x="455" y="216" font-size="15" fill="#ffd23f">_minecraft._tcp.</text><text x="455" y="238" font-size="13">+ creeper.minecraft.example.com</text>
+							<rect x="640" y="160" width="270" height="100" fill="#14204a" stroke="#ffd23f" stroke-width="5" /><text x="775" y="188" fill="#ffd23f" font-size="14">3 · EL SRV LO MANDA A</text><text x="775" y="216" font-size="14">play.creeper.minecraft.</text><text x="775" y="236" font-size="14">example.com, puerto <tspan fill="#ffd23f">25565</tspan></text>
+							<rect x="960" y="160" width="230" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="1075" y="188" fill="#ffd23f" font-size="14">4 · SE CONECTA A</text><text x="1075" y="216" font-size="14">la IP de play.creeper…</text><text x="1075" y="236" font-size="14">(el NLB), puerto 25565</text>
+						</g>
+						<g stroke="#e3ecff" stroke-width="4" marker-end="url(#f2)" fill="none" stroke-dasharray="10 8">
+							<path d="M270,210 L316,210" /><path d="M590,210 L636,210" /><path d="M910,210 L956,210" />
+						</g>
+						<text x="10" y="290" font-size="15" fill="#e3ecff">Si no hay SRV, Java va directo al 25565 de lo que escribió el jugador. Bedrock no usa SRV.</text>
+					</svg>
+					<!-- Salidas reales (demo-fallas), con el nombre de creeper -->
+					<pre class="terminal" style="font-size: 0.34em; margin: 0.2em auto 0; width: 82%"><code class="nohighlight" data-noescape><span class="com"># La dirección habitual del juego no tiene IP propia:</span>
+<span class="pr">$</span> dig +short creeper.minecraft.example.com
+<span class="mal">(no devuelve nada)</span>
+<span class="com"># En Route 53, la zona del equipo lista sus registros: para ese nombre hay uno de tipo SRV, _minecraft._tcp</span>
+<span class="pr">$</span> dig +short SRV _minecraft._tcp.creeper.minecraft.example.com
+0 5 <span class="mal">25566</span> play.creeper.minecraft.example.com.   <span class="mal">← con la falla: el NLB no escucha en el 25566</span>
+0 5 <span class="ok">25565</span> play.creeper.minecraft.example.com.   <span class="ok">← arreglado</span></code></pre>
+				</section>
+
+				<section>
+					<div class="kicker">3 · La URL del mapa no funciona</div>
+					<h2 class="causa">targetPort equivocado en el Service del <span class="hl">mapa</span></h2>
+					<p class="falla"><strong>La falla:</strong> El Service del mapa mandaba los pedidos a un puerto del pod donde no escucha nadie: el ALB llegaba al pod, la conexión se rechazaba y respondía <code>502</code>. El juego andaba.</p>
+					<table class="compacta" style="font-size: 0.4em; width: 100%; margin: -0.4em 0 0.3em">
+						<tr><th style="white-space: nowrap">QUIÉN</th><th>QUÉ VE</th><th>CÓMO SEPARA EL TRÁFICO</th></tr>
+						<tr><td style="white-space: nowrap">NLB (juego) · capa 4</td><td>Solo IP, puerto y protocolo (TCP o UDP). No lee el contenido</td><td>Por puerto: un listener por puerto, cada uno con su target group (25565 Java, 19132 Bedrock)</td></tr>
+						<tr><td style="white-space: nowrap">ALB (web) · capa 7</td><td>El pedido web completo, incluido el nombre al que va (<code>Host</code>)</td><td>Con reglas en un mismo puerto: todo por el 443, <code>mapa.</code> al mapa y <code>grafana.</code> a Grafana</td></tr>
+					</table>
+					<!-- El camino del pedido del mapa cuando anda (blanco y verde) y, en rojo, dónde lo corta http-mapa. Con target
+					     type ip, el ALB va directo a la IP del pod; el Service no está en el camino: en amarillo punteado, de dónde
+					     salen los puertos (el Ingress nombra el port del Service y el target group registra el targetPort). -->
+					<svg viewBox="0 0 1200 425" style="display: block; width: 76%; margin: 0 auto">
+						<defs>
+							<marker id="f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3ecff" /></marker>
+							<marker id="f6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#86efac" /></marker>
+							<marker id="f8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffd23f" /></marker>
+							<marker id="f7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444" /></marker>
+						</defs>
+						<g font-size="20" fill="#ffffff">
+							<rect x="10" y="45" width="205" height="110" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="112" y="84" text-anchor="middle">Navegador</text><text x="112" y="110" text-anchor="middle" font-size="13" fill="#c7d6ff">https://mapa.creeper.</text><text x="112" y="128" text-anchor="middle" font-size="13" fill="#c7d6ff">minecraft.example.com</text>
+							<rect x="260" y="45" width="170" height="110" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="345" y="80" text-anchor="middle">ALB</text><text x="345" y="106" text-anchor="middle" font-size="15" fill="#c7d6ff">listener 443: HTTPS</text><text x="345" y="128" text-anchor="middle" font-size="13" fill="#c7d6ff">descifra el TLS</text>
+							<rect x="510" y="45" width="190" height="110" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="605" y="80" text-anchor="middle">Target group</text><text x="605" y="106" text-anchor="middle" font-size="15" fill="#86efac">IP del pod : 8100</text><text x="605" y="130" text-anchor="middle" font-size="15" fill="#fca5a5">con la falla: 8101</text>
+							<rect x="510" y="240" width="190" height="110" fill="#14204a" stroke="#ef4444" stroke-width="5" /><text x="605" y="284" text-anchor="middle">Service</text><text x="605" y="310" text-anchor="middle" font-size="15" fill="#c7d6ff">survival-mapa</text>
+							<rect x="810" y="20" width="380" height="175" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="1000" y="52" text-anchor="middle">Pod del survival</text>
+							<rect x="835" y="68" width="330" height="50" fill="#14204a" stroke="#86efac" stroke-width="4" /><text x="1000" y="100" text-anchor="middle" fill="#86efac">8100 · BlueMap escucha</text>
+							<rect x="835" y="132" width="330" height="50" fill="#14204a" stroke="#ef4444" stroke-width="4" stroke-dasharray="8 6" /><text x="1000" y="164" text-anchor="middle" fill="#fca5a5">8101 · nadie escucha</text>
+						</g>
+						<!-- Ida -->
+						<g stroke="#e3ecff" stroke-width="4" marker-end="url(#f5)" fill="none" stroke-dasharray="10 8">
+							<path d="M215,90 L256,90" /><path d="M430,90 L506,90" />
+						</g>
+						<!-- De dónde salen los puertos: configuración, no tráfico -->
+						<g stroke="#ffd23f" stroke-width="3" marker-end="url(#f8)" fill="none" stroke-dasharray="3 6">
+							<path d="M605,240 L605,159" /><path d="M700,295 L860,295 L860,199" />
+						</g>
+						<g font-size="14">
+							<text x="617" y="205" fill="#ffd23f">port: 80</text>
+							<text x="712" y="283" fill="#86efac">targetPort: 8100</text><text x="712" y="318" fill="#fca5a5">con la falla: 8101</text>
+						</g>
+						<g font-size="14">
+							<line x1="20" y1="240" x2="70" y2="240" stroke="#e3ecff" stroke-width="4" stroke-dasharray="10 8" /><text x="80" y="245" fill="#e3ecff">tráfico</text>
+							<line x1="20" y1="270" x2="70" y2="270" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 6" /><text x="80" y="275" fill="#ffd23f">configuración:</text><text x="80" y="294" fill="#ffd23f">no pasa tráfico</text>
+						</g>
+						<!-- Target type ip: por eso el tráfico no pasa por el Service -->
+						<text x="605" y="34" text-anchor="middle" font-size="15" fill="#ffd23f">target type: ip</text>
+						<g font-size="14" fill="#e3ecff">
+							<text x="20" y="330"><tspan fill="#ffd23f">target type ip:</tspan> el ALB va</text>
+							<text x="20" y="349">directo a la IP del pod,</text>
+							<text x="20" y="368">sin pasar por el Service</text>
+						</g>
+						<path d="M700,93 L831,93" stroke="#86efac" stroke-width="4" fill="none" marker-end="url(#f6)" />
+						<text x="765" y="82" text-anchor="middle" font-size="14" fill="#86efac">HTTP</text>
+						<path d="M700,128 C765,128 765,157 831,157" stroke="#ef4444" stroke-width="4" stroke-dasharray="10 8" fill="none" marker-end="url(#f7)" />
+						<!-- Vuelta: 200 cuando anda; 502 con la falla -->
+						<path d="M900,195 L900,385 L320,385 L320,159" stroke="#86efac" stroke-width="4" fill="none" marker-end="url(#f6)" />
+						<text x="420" y="376" font-size="16" fill="#86efac">el pod contesta el mapa</text>
+						<path d="M260,115 L219,115" stroke="#86efac" stroke-width="4" fill="none" marker-end="url(#f6)" />
+						<path d="M1100,195 L1100,412 L370,412 L370,159" stroke="#ef4444" stroke-width="4" stroke-dasharray="10 8" fill="none" marker-end="url(#f7)" />
+						<text x="740" y="404" text-anchor="middle" font-size="16" fill="#fca5a5">con la falla: el pod rechaza la conexión</text>
+						<path d="M260,142 L219,142" stroke="#ef4444" stroke-width="4" fill="none" marker-end="url(#f7)" />
+						<g font-size="20" text-anchor="middle"><text x="112" y="182" fill="#86efac">200 OK</text><text x="240" y="182" fill="#ef4444">502</text></g>
+					</svg>
+				</section>
+
+				<section>
+					<div class="kicker">3 · La URL del mapa no funciona</div>
+					<h2>Qué dice cada <span class="hl">código</span></h2>
+					<table class="compacta" style="font-size: 0.5em; width: 100%">
+						<tr><th style="white-space: nowrap">CÓDIGO</th><th>QUÉ PASÓ</th><th style="white-space: nowrap">LO PONE</th></tr>
+						<tr><td>200 OK</td><td>El pod respondió bien</td><td>La app</td></tr>
+						<tr><td>301 · 302</td><td>Redirección: en este caso, de HTTP (80) a HTTPS (443)</td><td>El ALB</td></tr>
+						<tr class="gana"><td>404 Not Found</td><td>La app no tiene esa página, o el ALB no tiene una regla para ese nombre (host) y responde su 404 por defecto</td><td>La app o el ALB</td></tr>
+						<tr class="gana"><td>502 Bad Gateway</td><td>El ALB llegó al pod, pero el pod rechazó la conexión (nadie escucha en ese puerto) o respondió algo inválido</td><td>El ALB</td></tr>
+						<tr><td>503 Service Unavailable</td><td>El target group no tiene pods registrados: no hay a quién mandarle el pedido</td><td>El ALB</td></tr>
+						<tr><td>504 Gateway Timeout</td><td>El ALB no logró conectar con el pod en 10 s (un SG o una NACL descartan el paquete) o el pod no contestó a tiempo</td><td>El ALB</td></tr>
+					</table>
+					<div class="ct-objective" style="font-size: 0.55em; margin-top: 1em">
+						<span>QUIÉN LO PUSO</span>
+						Si el error lo pone el ALB, el problema está en el ALB o entre el ALB y el pod. En CloudWatch se separan: <code>HTTPCode_ELB_4XX_Count</code> y <code>HTTPCode_ELB_5XX_Count</code> (el ALB), <code>HTTPCode_Target_4XX_Count</code> y <code>HTTPCode_Target_5XX_Count</code> (la app).
+					</div>
+				</section>
+
+				<section>
+					<div class="kicker">4 · No entra nadie al juego</div>
+					<h2 class="causa">play. apuntando al ALB de la <span class="hl">web</span></h2>
+					<p class="falla"><strong>La falla:</strong> <code>play.</code> apuntaba al balanceador de la web (ALB), que solo escucha 80 y 443: Java y Bedrock se quedaban conectando, con el balanceador del juego sano.</p>
+					<!-- Recorrido de dns-play con dig: el nombre del juego, el NLB y el ALB, cada uno a sus IPs. Los nombres de los
+					     balanceadores salen de la consola (EC2, Balanceadores de carga, "Nombre de DNS"). IPs de ejemplo de
+					     documentación (RFC 5737); el orden de las IPs puede cambiar en cada consulta. nslookup <nombre> da lo mismo.
+					     Al lado, curl al 80 de play.: el ALB responde con Server: awselb/2.0; el NLB no tiene listener en el 80.
+					     nohighlight: highlight.js no recolorea el bloque y quedan los colores de cada línea. -->
+					<p class="muted" style="font-size: 0.48em; margin: -0.4em 0 0.5em">traceroute no sirve para llegar a un balanceador (el NLB descarta el ICMP). El camino se sigue con el DNS: cada nombre, a sus IPs (con <code>dig</code> o <code>nslookup</code>).</p>
+					<div style="display: grid; grid-template-columns: max-content 1fr; gap: 0.3em; width: 100%">
+						<pre class="terminal" style="width: 100%; margin: 0"><code class="nohighlight" data-noescape><span class="com"># ¿A qué IPs manda el nombre del juego?</span>
+<span class="pr">$</span> dig +short play.creeper.minecraft.example.com
+203.0.113.10
+203.0.113.11
+
+<span class="com"># ¿Y el NLB del juego?</span>
+<span class="pr">$</span> dig +short mc-creeper-juego-….elb.sa-east-1.amazonaws.com
+198.51.100.20                <span class="mal">← no coincide con las de play.</span>
+
+<span class="com"># ¿Y el ALB de la web?</span>
+<span class="pr">$</span> dig +short mc-creeper-web-….sa-east-1.elb.amazonaws.com
+203.0.113.11                 <span class="mal">← las mismas: play. lleva al ALB</span>
+203.0.113.10
+
+<span class="com"># Después del arreglo en Route 53 (alias de play. al NLB)</span>
+<span class="pr">$</span> dig +short play.creeper.minecraft.example.com
+198.51.100.20                <span class="ok">← las del NLB</span></code></pre>
+						<pre class="terminal" style="width: 100%; margin: 0"><code class="nohighlight" data-noescape><span class="com"># ¿Quién contesta en play.? Un ALB responde</span>
+<span class="com"># en el 80; el NLB, no.</span>
+<span class="pr">$</span> curl -sI --max-time 5 \
+    http://play.creeper.minecraft.example.com
+
+<span class="com"># Con la falla:</span>
+HTTP/1.1 301 Moved Permanently
+Server: awselb/2.0       <span class="mal">← es un ALB</span>
+
+<span class="com"># Arreglado:</span>
+curl: (28) Connection timed out
+after 5001 milliseconds  <span class="ok">← el NLB no tiene</span>
+                         <span class="ok">  nada en el 80</span></code></pre>
+					</div>
+				</section>
+
+				<section>
+					<div class="kicker">5 · Grafana no abre</div>
+					<h2 class="causa">Ingress de Grafana con otro <span class="hl">nombre</span></h2>
+					<p class="falla"><strong>La falla:</strong> El Ingress de Grafana pedía un nombre mal escrito (<code>grafna</code>): el pedido llegaba al ALB, no coincidía con ninguna regla y caía en el <code>404</code> por defecto. El mapa web, en el mismo ALB, andaba.</p>
+					<!-- host-grafana: mapa. y grafana. van al mismo ALB, que prueba las reglas del 443 en orden por el encabezado
+					     Host. Con la falla, la regla de Grafana pide grafna. y el pedido cae en la acción por defecto: un 404 que
+					     pone el ALB (server: awselb/2.0, probado en creeper el 28/10/2026). Salidas recortadas a las columnas y
+					     líneas que importan. El ALB se dibuja como la lista de reglas del listener en la consola (EC2 → Load
+					     balancers → mc-creeper-web → Listeners and rules → HTTPS:443), recortada: las reglas también tienen IP de
+					     origen (0.0.0.0/0) y ruta (/*). -->
+					<svg viewBox="0 0 1200 232" style="display: block; width: 94%; margin: 0 auto">
+						<defs>
+							<marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3ecff" /></marker>
+							<marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#86efac" /></marker>
+							<marker id="h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444" /></marker>
+							<marker id="h4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8fa3d9" /></marker>
+						</defs>
+						<g font-size="22" fill="#ffffff" text-anchor="middle">
+							<rect x="3" y="30" width="240" height="128" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="123" y="66">Navegador</text><text x="123" y="96" font-size="16" fill="#ffd23f">Host: grafana.creeper.</text><text x="123" y="117" font-size="16" fill="#ffd23f">minecraft.example.com</text><text x="123" y="142" font-size="14" fill="#c7d6ff">el nombre que pidió</text>
+						</g>
+						<!-- El ALB con sus reglas acomodadas como en la consola de AWS (Listeners and rules → HTTPS:443) -->
+						<rect x="265" y="3" width="690" height="205" fill="#14204a" stroke="#0b1230" stroke-width="5" />
+						<text x="610" y="30" font-size="21" fill="#ffffff" text-anchor="middle">ALB · listener HTTPS:443 · Rules</text>
+						<g font-size="13" fill="#ffd23f"><text x="290" y="54">Priority</text><text x="362" y="54">Conditions (If)</text><text x="790" y="54">Actions (Then)</text></g>
+						<g font-size="16" fill="#ffffff">
+							<rect x="280" y="62" width="660" height="40" fill="#14204a" stroke="#86efac" stroke-width="3" />
+							<text x="295" y="89">1</text><text x="362" y="89">Host = mapa.creeper.minecraft.example.com</text><text x="790" y="89">→ target group</text>
+							<rect x="280" y="110" width="660" height="40" fill="#14204a" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 6" />
+							<text x="295" y="137" fill="#fca5a5">2</text><text x="362" y="137" fill="#fca5a5">Host = grafna.creeper.minecraft.example.com</text><text x="790" y="137" fill="#fca5a5">→ target group</text><text x="932" y="137" text-anchor="end" fill="#ef4444" font-size="20">✗</text>
+							<rect x="280" y="158" width="660" height="40" fill="#14204a" stroke="#ef4444" stroke-width="3" />
+							<text x="295" y="185">Default</text><text x="362" y="185">ninguna otra regla coincide</text><text x="790" y="185" fill="#fca5a5">responde 404</text>
+						</g>
+						<g font-size="19" fill="#ffffff" text-anchor="middle">
+							<rect x="985" y="61" width="212" height="40" fill="#14204a" stroke="#86efac" stroke-width="3" /><text x="1091" y="88">pod del mapa</text>
+							<rect x="985" y="108" width="212" height="40" fill="#14204a" stroke="#8fa3d9" stroke-width="3" stroke-dasharray="8 6" /><text x="1091" y="135" fill="#c7d6ff">pod de Grafana</text>
+						</g>
+						<path d="M243,94 L259,94" stroke="#e3ecff" stroke-width="4" fill="none" marker-end="url(#h1)" />
+						<path d="M955,82 L981,82" stroke="#86efac" stroke-width="4" fill="none" marker-end="url(#h2)" />
+						<path d="M955,130 L981,130" stroke="#8fa3d9" stroke-width="3" stroke-dasharray="6 6" fill="none" marker-end="url(#h4)" />
+						<text x="1091" y="172" text-anchor="middle" font-size="15" fill="#c7d6ff">no le llega nada</text>
+						<!-- Vuelta: el 404 del ALB -->
+						<path d="M265,178 L123,178 L123,163" stroke="#ef4444" stroke-width="4" fill="none" marker-end="url(#h3)" />
+						<text x="3" y="228" font-size="17" fill="#fca5a5">404 con server: awselb/2.0, lo pone el ALB (no Grafana): ninguna regla coincide con grafana.</text>
+					</svg>
+					<pre class="terminal" style="margin-top: 0.4em"><code class="nohighlight" data-noescape><span class="com"># ¿Qué nombre espera la regla?</span>
+<span class="pr">$</span> kubectl -n monitoreo get ingress
+NAME      HOSTS
+grafana   grafna.creeper.minecraft.example.com      <span class="mal">← mal escrito</span>
+
+<span class="com"># ¿El 404 viene de Grafana o del ALB?</span>
+<span class="pr">$</span> curl -I https://grafana.creeper.minecraft.example.com
+HTTP/2 404
+server: awselb/2.0                                 <span class="mal">← awselb es el ALB: Grafana no llegó a ver el pedido</span></code></pre>
+				</section>
+
+				<section>
+					<div class="kicker">6 · Al entrar, el juego corta con un error de base de datos</div>
+					<h2 class="causa">SG de la base de datos con otro <span class="hl">puerto</span></h2>
+					<p class="falla"><strong>La falla:</strong> La regla de entrada del security group de la base permitía TCP 3307 en lugar de TCP 3306, el puerto por defecto de MySQL y MariaDB. El servidor aparecía en la lista, pero al entrar el jugador recibía un error de base de datos. Las conexiones ya establecidas siguieron funcionando, porque el security group es stateful: evalúa sus reglas al abrir una conexión, no en las que ya están en curso. El error apareció cuando LuckPerms abrió una conexión nueva.</p>
+					<div style="font-size: 0.42em; margin: -0.4em 0 0.3em; line-height: 1.4">
+						<div><strong>ping</strong>: envía mensajes ICMP <em>echo request</em> y espera un <em>echo reply</em>. Comprueba si un host responde en la capa de red (capa 3); ICMP no usa puertos, así que no comprueba si un servicio está escuchando.</div>
+						<div><strong>telnet</strong> o <strong>nc</strong> (netcat): intentan establecer una conexión TCP con un puerto del host (capa 4). Si se establece, hay un servicio escuchando en ese puerto y la red permite el tráfico.</div>
+					</div>
+					<!-- Conceptos: ping usa ICMP (capa 3, sin puertos) y solo dice si la máquina contesta ICMP; nc/telnet abre una
+					     conexión TCP a un puerto (capa 4) y dice si un programa la acepta. Ejemplo: sg-db. El SG de la base solo
+					     permite TCP 3306 desde el clúster: ICMP se descarta siempre; con la falla, también el 3306. -->
+					<!-- Las pruebas, comando por comando: salidas reales desde un pod de creeper, sin y con la falla (28/10/2026). -->
+					<pre class="terminal" style="font-size: 0.33em; margin: 0.2em auto 0; width: 100%"><code class="nohighlight" data-noescape><span class="com"># Desde un pod del clúster: la base está en una subred privada, sin acceso desde internet</span>
+<span class="pr">$</span> aws eks update-kubeconfig --name mc-creeper --region sa-east-1
+<span class="pr">$</span> kubectl -n juego run -it --rm prueba --image=busybox -- sh
+
+<span class="pr">/ #</span> ping -c 3 mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com
+PING mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com (10.60.56.177): 56 data bytes
+3 packets transmitted, 0 packets received, 100% packet loss
+<span class="com"># El nombre resuelve a la IP privada de la base, pero no hay respuesta: el SG de la base no permite ICMP. No indica si la base funciona.</span>
+
+<span class="pr">/ #</span> nc -vz -w 5 mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com 3306
+<span class="mal">nc: mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com (10.60.56.177:3306): Connection timed out</span>
+<span class="com"># Timeout: el SG descarta el paquete sin responder. Si llegara al host y ningún servicio escuchara, la respuesta sería inmediata: "Connection refused".</span>
+
+<span class="pr">/ #</span> telnet mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com 3306
+<span class="mal">(queda esperando y no muestra nada)</span>
+<span class="com"># Mismo resultado: la conexión no se establece.</span>
+
+<span class="ok"># Con la regla corregida (TCP 3306 desde el SG del clúster):</span>
+<span class="pr">/ #</span> telnet mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com 3306
+<span class="ok">Connected to mc-creeper.cxea6mqomcib.sa-east-1.rds.amazonaws.com</span>
+<span class="ok">…12.3.3-MariaDB…mysql_native_password…</span>
+<span class="com"># La conexión se establece y el servidor envía su saludo inicial con la versión: en el 3306 escucha MariaDB.</span></code></pre>
+				</section>
+
+				<section>
+					<div class="kicker">7 · Bedrock (celular, tablet y consola) no puede entrar</div>
+					<h2 class="causa">NACL negando UDP <span class="hl">19132</span></h2>
+					<p class="falla"><strong>La falla:</strong> Una regla de la NACL negaba el UDP 19132 antes de la que lo permite: desde la PC (Java, TCP) se entraba, y desde celulares, tablets y consolas (Bedrock, UDP), no, sin ningún aviso.</p>
+					<p class="muted" style="font-size: 0.46em; margin: -0.3em 0 0.3em">Cada edición de Minecraft trae su propio protocolo: Java usa TCP y Bedrock usa UDP. El servicio solo abre los puertos que cada una espera.</p>
+					<!-- El mismo juego por los dos protocolos: Java (TCP) saluda antes de mandar datos; Bedrock (UDP) manda y espera. Con
+					     nacl-udp, la NACL descarta el UDP y nadie avisa. -->
+					<svg viewBox="0 0 1200 400" style="width: 100%">
+						<defs>
+							<marker id="t1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3ecff" /></marker>
+							<marker id="t2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#86efac" /></marker>
+							<marker id="t3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444" /></marker>
+						</defs>
+						<g font-size="18" text-anchor="middle">
+							<text x="290" y="22" fill="#ffd23f" letter-spacing="1.5">JAVA (PC) · TCP · 25565</text>
+							<text x="910" y="22" fill="#ffd23f" letter-spacing="1.5">BEDROCK (CELULAR, TABLET, CONSOLA) · UDP · 19132</text>
+						</g>
+						<g font-size="17" fill="#ffffff" text-anchor="middle">
+							<rect x="40" y="40" width="130" height="44" fill="#14204a" stroke="#0b1230" stroke-width="4" /><text x="105" y="68">Juego</text>
+							<rect x="410" y="40" width="130" height="44" fill="#14204a" stroke="#0b1230" stroke-width="4" /><text x="475" y="68">Servidor</text>
+							<rect x="660" y="40" width="130" height="44" fill="#14204a" stroke="#0b1230" stroke-width="4" /><text x="725" y="68">Juego</text>
+							<rect x="1030" y="40" width="130" height="44" fill="#14204a" stroke="#0b1230" stroke-width="4" /><text x="1095" y="68">Servidor</text>
+						</g>
+						<g stroke="#5b6b9a" stroke-width="2" stroke-dasharray="4 6"><path d="M105,84 V300" /><path d="M475,84 V300" /><path d="M725,84 V300" /><path d="M1095,84 V300" /></g>
+						<line x1="600" y1="20" x2="600" y2="300" stroke="#0b1230" stroke-width="3" />
+						<!-- Java: saludo de tres pasos y después los datos, con confirmación -->
+						<g stroke="#e3ecff" stroke-width="3" fill="none" marker-end="url(#t1)"><path d="M105,115 L471,115" /><path d="M475,155 L109,155" /><path d="M105,195 L471,195" /></g>
+						<g font-size="15" fill="#e3ecff" text-anchor="middle"><text x="290" y="108">SYN: ¿hablamos?</text><text x="290" y="148">SYN-ACK: sí</text><text x="290" y="188">ACK: empiezo</text></g>
+						<g stroke="#86efac" stroke-width="3" fill="none" marker-end="url(#t2)"><path d="M105,240 L471,240" /><path d="M475,262 L109,262" /></g>
+						<text x="290" y="226" font-size="15" fill="#86efac" text-anchor="middle">datos: cada uno se confirma y se reenvía si se pierde</text>
+						<!-- Bedrock: sin saludo; con la falla, la NACL descarta y nadie avisa -->
+						<g stroke="#e3ecff" stroke-width="3" fill="none" marker-end="url(#t1)"><path d="M725,115 L1091,115" /><path d="M1095,155 L729,155" /></g>
+						<g font-size="15" fill="#e3ecff" text-anchor="middle"><text x="910" y="108">paquete: sin saludo de la red</text><text x="910" y="148">paquete de vuelta</text></g>
+						<path d="M725,240 L900,240" stroke="#ef4444" stroke-width="3" stroke-dasharray="10 8" fill="none" marker-end="url(#t3)" />
+						<g stroke="#ef4444" stroke-width="5"><path d="M915,226 L943,254" /><path d="M943,226 L915,254" /></g>
+						<g font-size="15" fill="#fca5a5" text-anchor="middle"><text x="815" y="232">con la falla</text><text x="955" y="245" text-anchor="start">la NACL lo descarta</text></g>
+						<text x="910" y="285" font-size="15" fill="#fca5a5" text-anchor="middle">nadie avisa: Bedrock se queda conectando</text>
+						<g font-size="16" fill="#e3ecff">
+							<text x="20" y="340">Si nadie contesta el SYN, el juego lo sabe:</text>
+							<text x="20" y="364">rechaza la conexión o agota el tiempo.</text>
+							<text x="20" y="388">Se prueba con <tspan fill="#ffd23f">nc</tspan> o <tspan fill="#ffd23f">telnet</tspan>.</text>
+							<text x="640" y="340">Las confirmaciones las agrega el juego (RakNet),</text>
+							<text x="640" y="364">no la red. <tspan fill="#ffd23f">nc -u</tspan> no puede confirmar nada: sin saludo,</text>
+							<text x="640" y="388">no hay respuesta que esperar. Se prueba con el juego.</text>
+						</g>
+					</svg>
+				</section>
+
+				<section>
+					<div class="kicker">7 · Bedrock (celular, tablet y consola) no puede entrar</div>
+					<h2>Dos filtros, dos <span class="hl">lugares</span></h2>
+					<div class="ct-cards" style="font-size: 0.55em; grid-template-columns: 1fr 1fr">
+						<div class="ct-card">
+							<div class="num">SECURITY GROUP</div>
+							<div class="ct-title">En el recurso</div>
+							<ul class="small">
+								<li>Se asocia a un recurso (en este caso, el NLB y la base de datos), no a la subred.</li>
+								<li>Solo tiene reglas que <strong>permiten</strong>: lo que no está permitido, se descarta.</li>
+								<li><strong>Recuerda la conexión</strong>: si deja entrar el pedido, deja salir la respuesta sin otra regla.</li>
+							</ul>
+							<p class="muted small" style="margin: 0.8em 0 0">En sg-nlb y sg-db faltaba la regla que permite: se arreglaron agregándola. En la NACL, lo que sobraba era una regla que niega.</p>
+						</div>
+						<div class="ct-card">
+							<div class="num">NACL</div>
+							<div class="ct-title">Network Access Control List</div>
+							<p class="muted small" style="margin: 0 0 0.4em">Lista de control de acceso de la red</p>
+							<ul class="small">
+								<li>Filtra todo lo que entra y sale de la subred.</li>
+								<li>Tiene reglas que <strong>permiten y que niegan</strong>, <em class="cyan">en orden de número</em>: gana la primera que coincide.</li>
+								<li><strong>No recuerda la conexión</strong>: la respuesta necesita su propia regla (puertos efímeros).</li>
+							</ul>
+							<p class="muted small" style="margin: 0.5em 0 0">Con nacl-udp, las reglas que importan:</p>
+							<table class="compacta" style="font-size: 0.72em; margin-top: 0.3em">
+							<tr><th>#</th><th>PROTOCOLO</th><th>PUERTO</th><th>ACCIÓN</th></tr>
+							<tr><td>100</td><td>TCP</td><td>25565</td><td>Permite</td></tr>
+							<tr class="gana"><td>102</td><td>UDP</td><td>19132</td><td>Niega ← gana</td></tr>
+							<tr><td>105</td><td>UDP</td><td>19132</td><td>Permite</td></tr>
+							<tr><td>130</td><td>UDP</td><td>1024-65535</td><td>Permite</td></tr>
+							<tr><td>*</td><td>Todo</td><td>Todo</td><td>Niega</td></tr>
+							</table>
+													</div>
+					</div>
+				</section>
+
+				<section>
+					<div class="kicker">8 · Los mundos dormidos no despiertan</div>
+					<h2 class="causa">Subred privada sin ruta al <span class="hl">NAT</span></h2>
+					<p class="falla"><strong>La falla:</strong> Las subredes privadas no tenían la ruta 0.0.0.0/0 al NAT, su única salida a internet. Lo que ya estaba andando siguió igual, porque se comunica dentro de la VPC (proxy, lobby, base y mundos ya levantados). Pero un mundo dormido, al despertar, arranca en un nodo nuevo que tiene que descargar la imagen del servidor desde internet: sin la ruta no puede, y el jugador ve "Levantando…" y después "No se pudo levantar".</p>
+					<!-- Un nodo nuevo de la subred privada baja la imagen de ECR por la ruta 0.0.0.0/0 al NAT. ruta-nat saca esa ruta
+					     (en rojo): lo de adentro de la VPC sigue por la ruta local (en verde). -->
+					<svg viewBox="0 0 1200 360" style="width: 100%">
+						<defs>
+							<marker id="f9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3ecff" /></marker>
+							<marker id="f10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#86efac" /></marker>
+							<marker id="f11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444" /></marker>
+						</defs>
+						<g font-size="20" fill="#ffffff">
+							<rect x="10" y="45" width="190" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="105" y="85" text-anchor="middle">Nodo nuevo</text><text x="105" y="112" text-anchor="middle" font-size="15" fill="#c7d6ff">subred privada</text>
+							<!-- La tabla de rutas acomodada como en la consola (VPC → Route tables → mc-<equipo>-private → Routes). CIDR por defecto de la VPC (var.cidr_vpc); se omite la ruta del endpoint de S3. -->
+							<rect x="230" y="15" width="380" height="160" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="420" y="44" text-anchor="middle">Tabla de rutas privada · Routes</text>
+							<g font-size="13" fill="#ffd23f"><text x="258" y="66">Destination</text><text x="420" y="66">Target</text></g>
+							<rect x="245" y="74" width="350" height="38" fill="#14204a" stroke="#86efac" stroke-width="4" /><text x="258" y="99" font-size="16" fill="#86efac">10.60.0.0/16</text><text x="420" y="99" font-size="16" fill="#86efac">local</text>
+							<rect x="245" y="122" width="350" height="38" fill="#14204a" stroke="#ef4444" stroke-width="4" stroke-dasharray="8 6" /><text x="258" y="147" font-size="16" fill="#fca5a5">0.0.0.0/0</text><text x="420" y="147" font-size="16" fill="#fca5a5">nat-…</text>
+							<rect x="640" y="45" width="170" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="725" y="85" text-anchor="middle">NAT Gateway</text><text x="725" y="112" text-anchor="middle" font-size="15" fill="#c7d6ff">subred pública</text>
+							<rect x="850" y="45" width="170" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="935" y="85" text-anchor="middle">Internet</text><text x="935" y="110" text-anchor="middle">Gateway</text>
+							<rect x="1060" y="45" width="130" height="100" fill="#14204a" stroke="#0b1230" stroke-width="5" /><text x="1125" y="85" text-anchor="middle">ECR</text><text x="1125" y="112" text-anchor="middle" font-size="15" fill="#c7d6ff">la imagen</text>
+						</g>
+						<g stroke="#e3ecff" stroke-width="4" marker-end="url(#f9)" fill="none" stroke-dasharray="10 8">
+							<path d="M200,95 L226,95" /><path d="M810,95 L846,95" /><path d="M1020,95 L1056,95" />
+						</g>
+						<path d="M595,141 L636,141" stroke="#ef4444" stroke-width="4" stroke-dasharray="10 8" fill="none" marker-end="url(#f11)" />
+						<text x="618" y="192" text-anchor="middle" font-size="15" fill="#fca5a5">con la falla: no está</text>
+						<path d="M410,175 L410,226" stroke="#86efac" stroke-width="4" fill="none" marker-end="url(#f10)" />
+						<rect x="250" y="230" width="320" height="110" fill="#14204a" stroke="#86efac" stroke-width="4" />
+						<g font-size="16" fill="#e3ecff">
+							<text x="270" y="260" fill="#86efac" font-size="18">Sigue andando</text>
+							<text x="270" y="287">Lobby, proxy, mundos ya</text>
+							<text x="270" y="310">levantados y bases de datos:</text>
+							<text x="270" y="333">todo queda dentro de la VPC</text>
+						</g>
+						<g font-size="16" fill="#e3ecff">
+							<text x="640" y="250" fill="#fca5a5" font-size="18">No sale</text>
+							<text x="640" y="277">El nodo no baja la imagen: el pod queda en</text>
+							<text x="640" y="300"><tspan fill="#fca5a5">ErrImagePull</tspan> (dial tcp …:443: i/o timeout)</text>
+							<text x="640" y="323">y el jugador ve "Levantando…".</text>
+						</g>
+					</svg>
+				</section>
+
+				<!-- ============================================================ CIERRE -->
+				<section class="title-slide">
+					<img class="mascota" src="img/mascota-sticker.png" alt="" />
+					<div class="texto">
+						<div class="kicker">Taller de networking</div>
+						<h1>¡<span class="hl">Gracias</span>!</h1>
+						<div class="capsula">¿PREGUNTAS?</div>
+					</div>
+					<svg class="deco" data-deco="red" viewBox="0 0 700 760" style="right: -10px; top: 40px; width: 470px; height: 510px"></svg>
+				</section>
+
+			</div>
+		</div>
+
+		<script src="dist/reveal.js"></script>
+		<script src="dist/plugin/notes.js"></script>
+		<script src="dist/plugin/markdown.js"></script>
+		<script src="dist/plugin/highlight.js"></script>
+		<script src="sprites.js"></script>
+		<script>
+			Reveal.initialize({
+				hash: true,
+				slideNumber: "c/t",
+				transition: "slide",
+				width: 1280,
+				height: 720,
+				plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
+			});
+		</script>
+	</body>
+</html>

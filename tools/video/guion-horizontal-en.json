@@ -1,0 +1,241 @@
+{
+  "_": "Guion del video horizontal en inglés (142 s, 1920x1080, 30 fps). Estructura rearmada para enganchar: 8 s de gancho con tomas reales y cortes de 2 s, título, los cuatro bloques (qué se aprende, desafíos, el kit, jugabilidad) con tomas intercaladas, tablero en vivo, festejo y cierre. Las tomas van a pantalla completa (disposición lleno, con encuadre). Las pantallas reales se traducen al capturarlas (textos-en.json). Tiempos pensados para leer a no más de unas 3 palabras por segundo; donde el tramo real es corto, va en cámara lenta (velocidad).",
+  "escenas_html": "escenas-16x9-en.html",
+  "textos": "textos-en.json",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "recursos": [
+    "panel",
+    "tablero",
+    "tablero-vivo",
+    "diapo-juega"
+  ],
+  "musica": [
+    [
+      0,
+      10.5,
+      "tension"
+    ],
+    [
+      10.5,
+      12.5,
+      "redoble"
+    ],
+    [
+      12.5,
+      20.5,
+      "festejo"
+    ],
+    [
+      20.5,
+      68.5,
+      "groove"
+    ],
+    [
+      68.5,
+      121.5,
+      "melodia"
+    ],
+    [
+      121.5,
+      125.5,
+      "tension"
+    ],
+    [
+      125.5,
+      127.5,
+      "redoble"
+    ],
+    [
+      127.5,
+      137.5,
+      "festejo"
+    ],
+    [
+      137.5,
+      142,
+      "final"
+    ]
+  ],
+  "escenas": [
+    {
+      "id": "gancho1",
+      "dur": 3,
+      "video": 32.0,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.36,
+        0.44
+      ]
+    },
+    {
+      "id": "gancho2",
+      "dur": 4.5,
+      "video": 43.15,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.42,
+        0.46
+      ],
+      "velocidad": 0.4
+    },
+    {
+      "id": "gancho3",
+      "dur": 2.5,
+      "video": 17.15,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.46,
+        0.46
+      ],
+      "velocidad": 0.85
+    },
+    {
+      "id": "gancho4",
+      "dur": 2.5,
+      "video": 22.25,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.52,
+        0.46
+      ],
+      "velocidad": 0.95
+    },
+    {
+      "id": "titulo",
+      "dur": 7.5,
+      "video": 2.3,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.4,
+        0.45
+      ],
+      "velocidad": 0.69
+    },
+    {
+      "id": "escenario",
+      "dur": 9.5,
+      "html": true
+    },
+    {
+      "id": "aprende",
+      "dur": 15,
+      "html": true
+    },
+    {
+      "id": "corte1",
+      "dur": 2,
+      "video": 36.0,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.5,
+        0.5
+      ],
+      "velocidad": 0.92
+    },
+    {
+      "id": "desafios",
+      "dur": 19,
+      "html": true
+    },
+    {
+      "id": "corte2",
+      "dur": 3,
+      "tablero": true,
+      "resolver": false
+    },
+    {
+      "id": "elementos",
+      "dur": 30.5,
+      "html": true,
+      "insertos": [
+        {
+          "archivo": "recursos/tablero-vivo.mp4",
+          "desde": 20.65,
+          "hasta": 25.15,
+          "x": 827,
+          "y": 257,
+          "ancho": 986,
+          "alto": 549
+        }
+      ]
+    },
+    {
+      "id": "paso1",
+      "dur": 4,
+      "video": 19.75,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.38,
+        0.42
+      ],
+      "velocidad": 0.6
+    },
+    {
+      "id": "paso2",
+      "dur": 4.5,
+      "video": 40.4,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.32,
+        0.38
+      ],
+      "velocidad": 0.57
+    },
+    {
+      "id": "paso3",
+      "dur": 4.5,
+      "video": 27.85,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.45,
+        0.55
+      ],
+      "velocidad": 0.85
+    },
+    {
+      "id": "paso4",
+      "dur": 4,
+      "video": 7.55,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.4,
+        0.45
+      ],
+      "velocidad": 0.5
+    },
+    {
+      "id": "paso5",
+      "dur": 5,
+      "video": 24.8,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.36,
+        0.4
+      ],
+      "velocidad": 0.6
+    },
+    {
+      "id": "tablero",
+      "dur": 6,
+      "tablero": true
+    },
+    {
+      "id": "festejo",
+      "dur": 6,
+      "video": 53.3,
+      "disposicion": "lleno",
+      "encuadre": [
+        0.4,
+        0.4
+      ],
+      "velocidad": 0.45
+    },
+    {
+      "id": "cierre",
+      "dur": 9,
+      "html": true
+    }
+  ]
+}

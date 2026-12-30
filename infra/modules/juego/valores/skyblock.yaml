@@ -1,0 +1,37 @@
+motd: Skyblock
+# Mensaje al entrar (más los comandos de la red, que agrega el módulo). Ver valores/README.md.
+bienvenida:
+  - "Cada jugador o equipo tiene su propia isla en el cielo."
+  - { comando: "/is", texto: "crear tu isla o volver a ella" }
+  - { comando: "/is go", texto: "volver a tu isla desde donde estés" }
+  - { comando: "/is sethome", texto: "marcar este lugar como punto de regreso de tu isla" }
+  # Sin /is spawn: responde que no hay spawn hasta que un admin arma una isla de spawn (/bsbadmin setspawn).
+  - { comando: "/is team invite <jugador>", texto: "invitar a alguien a tu isla" }
+  - { comando: "/is team accept", texto: "aceptar una invitación" }
+  - { comando: "/is help", texto: "todos los comandos de la isla" }
+plugins:
+  # BentoBox (EPL-2.0); el addon BSkyBlock va en plugins/BentoBox/addons/.
+  - https://cdn.modrinth.com/data/aBVLHiAW/versions/KVjeblUE/BentoBox-3.23.0.jar
+  # CoreProtect CE: deshacer destrozos dentro de una isla (por ejemplo, de alguien del mismo equipo).
+  - https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar
+artefactos:
+  /data/plugins/BentoBox/addons/BSkyBlock.jar: addons/BSkyBlock.jar
+archivos:
+  # Isla creada sola 2 s después de la primera entrada.
+  /plugins/BentoBox/addons/BSkyBlock/config.yml: ../../../stack/plantillas/bskyblock/config.yml
+  # Mensajes en español para los jugadores nuevos.
+  /plugins/BentoBox/config.yml: ../../../stack/plantillas/bskyblock/bentobox-config.yml
+# Rendimiento (ver infra/README.md, Rendimiento): lo mismo que survival, sin BlueMap.
+ajustes:
+  spigot.yml:
+    world-settings.default.mob-spawn-range: 4
+  config/paper-world-defaults.yml:
+    entities.spawning.despawn-ranges.monster.hard: { horizontal: 64, vertical: default }
+    misc.redstone-implementation: ALTERNATE_CURRENT
+    environment.optimize-explosions: true
+    tick-rates.grass-spread: 4
+    tick-rates.mob-spawner: 2
+env:
+  VIEW_DISTANCE: "6"
+  SIMULATION_DISTANCE: "5"
+  MAX_PLAYERS: "100" # por defecto 20

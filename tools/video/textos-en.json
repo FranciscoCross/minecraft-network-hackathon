@@ -1,0 +1,100 @@
+{
+  "_": "Traducción al inglés de las pantallas reales que aparecen en los videos en inglés (tablero de la TV, panel de la organización y diapositiva \"Cómo se juega\"). La usa capturar.mjs cuando el guion trae \"textos\". exactas: el texto completo de un nodo (espacios normalizados). regex: reemplazos dentro del texto. numeros: pasa 1.234,56 a 1,234.56 en cada cuadro (no usar si la página no reescribe esos nodos: los volvería a cambiar); el tablero usa parches. parches: reemplazos en el código de una página antes de cargarla.",
+  "numeros": false,
+  "exactas": {
+    "Alerta en producción": "Production alert",
+    "¡Perdemos": "We're losing",
+    "por minuto!": "a minute!",
+    "Se cayó producción: cada segundo cuenta": "Production is down: every second counts",
+    "Tiempo de juego": "Game time",
+    "puntos": "points",
+    "Caído": "Down",
+    "En línea": "Online",
+    "Detener": "Stop",
+    "Deshacer": "Undo",
+    "Ranking final": "Final ranking",
+    "Iniciar": "Start",
+    "Reiniciar": "Reset",
+    "Ver ranking": "Ranking",
+    "Pantalla completa": "Full screen",
+    "Automático: la caída la mide el validador · F: pantalla completa · M: sonido": "Automatic: downtime is measured by the validator · F: full screen · M: sound",
+    "¡Logro desbloqueado!": "Achievement unlocked!",
+    "Clic o Esc para cerrar": "Click or Esc to close",
+    "Silenciar (M)": "Mute (M)",
+    "Activar sonido (M)": "Unmute (M)",
+    "¡Resuelto!": "Fixed!",
+    "Enderman ¡Resuelto!": "Enderman Fixed!",
+    "Panel de la hackatón": "Hackathon panel",
+    "Solo organizadores: tiene las respuestas. El tablero para el proyector está en": "Organizers only: it has the answers. The projector scoreboard is on",
+    "la portada": "the home page",
+    "Salir": "Sign out",
+    "El evento": "The event",
+    "Tres pasos: levantar los entornos (unos 25 minutos, en paralelo), reiniciar todo (apaga el validador, repara las fallas y deja el panel en cero) y, a la hora del arranque, comenzar el juego. Comenzar prende el validador y siembra una falla por vez por equipo, cada uno en un orden sorteado: la que sigue sale apenas el validador da por resuelta la anterior. Lo de abajo sigue para mover a mano.": "Three steps: spin up the environments (about 25 minutes, in parallel), reset everything (turns off the validator, repairs the failures and zeroes the panel) and, at kickoff, start the game. Starting turns on the validator and plants one failure at a time per team, each in a random order: the next one comes as soon as the validator marks the previous one as fixed. Everything below stays available for manual control.",
+    "Entornos levantados": "Environments up",
+    "Reiniciar todo": "Reset everything",
+    "Detener el juego": "Stop the game",
+    "Equipos": "Teams",
+    "Cada equipo tiene su clúster, red, base y balanceadores. Desplegar tarda unos 25 minutos y desde ahí cuesta ≈ US$ 1,1 por hora; destruir, unos 15. Un equipo dado de baja conserva su lugar en la lista (que fija la variante de cada falla).": "Each team has its own cluster, network, database and load balancers. Deploying takes about 25 minutes and from then on costs ≈ US$ 1.10 per hour; destroying takes about 15. A removed team keeps its place in the list (which sets the variant of each failure).",
+    "Descargar acceso de todos": "Download all access files",
+    "Agregar equipo": "Add team",
+    "nombre del equipo nuevo": "new team name",
+    "Equipo": "Team",
+    "Estado": "Status",
+    "Direcciones": "Addresses",
+    "Acciones": "Actions",
+    "listo": "ready",
+    "mapa": "map",
+    "Detalle": "Details",
+    "Canal del cliente": "Client channel",
+    "Descargar acceso": "Download access",
+    "Verificar": "Verify",
+    "Mostrar contraseña": "Show password",
+    "Contraseña nueva": "New password",
+    "Aplicar de nuevo": "Re-apply",
+    "Destruir": "Destroy",
+    "La dinámica": "How it works",
+    "Cómo se juega": "How to play",
+    "El cliente reporta": "The client reports",
+    "Un problema por vez, en el canal del cliente.": "One problem at a time, in the client channel.",
+    "Diagnostican": "Diagnose",
+    "Con la consola de AWS, CloudShell y Grafana.": "With the AWS console, CloudShell and Grafana.",
+    "Arreglan": "Fix",
+    "El arreglo cuenta en cuanto el validador lo ve funcionando (chequea cada unos 15 segundos).": "The fix counts as soon as the validator sees it working (it checks about every 15 seconds).",
+    "Explican": "Explain",
+    "El cliente pide qué pasó. Sin respuesta, no hay próximo problema.": "The client asks what happened. No answer, no next problem.",
+    "Sigue el próximo": "Next one",
+    "Cada equipo recibe los problemas en otro orden.": "Each team gets the problems in a different order.",
+    "DE A UNO": "ONE BY ONE",
+    "Los problemas llegan de a uno y en otro orden para cada equipo: copiar al equipo de al lado no sirve.": "Problems arrive one by one, in a different order for each team: copying the team next to you won't help.",
+    "ROLES": "ROLES",
+    "En cada problema, una persona en el teclado, otra que orienta y otra que le escribe al cliente. Rotan con cada problema, y quien más sabe orienta: no toca el teclado.": "For each problem: one person on the keyboard, one guiding, one writing to the client. Roles rotate every problem, and whoever knows most guides: they don't touch the keyboard.",
+    "Cómo se": "How to",
+    "juega": "play"
+  },
+  "regex": [
+    [
+      "(\\d+) de (\\d+) problemas resueltos",
+      "$1 of $2 problems solved"
+    ],
+    [
+      "Juego en curso desde las ",
+      "Game running since "
+    ],
+    [
+      "^PASO (\\d)",
+      "STEP $1"
+    ]
+  ],
+  "parches": {
+    "tools/panel/index.html": [
+      [
+        "const thousands = n => n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');",
+        "const thousands = n => n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');"
+      ],
+      [
+        "+ thousands(Math.floor(c / 100)) + ',' + String(c % 100)",
+        "+ thousands(Math.floor(c / 100)) + '.' + String(c % 100)"
+      ]
+    ]
+  }
+}

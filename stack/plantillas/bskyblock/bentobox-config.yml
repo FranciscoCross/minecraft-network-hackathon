@@ -1,0 +1,5 @@
+# BentoBox (skyblock): solo lo que cambia; BentoBox completa el resto con sus valores por defecto al arrancar.
+# Español para los jugadores nuevos (BentoBox y BSkyBlock traen locales/es.yml); quien ya entró conserva su idioma
+# (/is language). https://github.com/BentoBoxWorld/BentoBox/blob/3.23.0/src/main/resources/config.yml
+general:
+  default-language: es

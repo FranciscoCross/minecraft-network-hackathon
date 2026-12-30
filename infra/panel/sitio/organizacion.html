@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel de la hackatón</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main>
+    <div class="barra-sup">
+      <div class="titulo">
+        <span class="logo" data-icono="code"></span>
+        <div>
+          <h1>Panel de la hackatón</h1>
+          <p class="sub">Solo organizadores: tiene las respuestas. El tablero para el proyector está en <a href="./">la portada</a>.</p>
+        </div>
+      </div>
+      <div class="fila"><span class="usuario" id="usuario"></span><button id="salir" hidden><span data-icono="salir"></span>Salir</button></div>
+    </div>
+    <div id="aviso" class="aviso" hidden></div>
+
+    <div id="contenido" hidden>
+      <section class="seccion">
+        <div class="seccion-cab">
+          <div class="titulo">
+            <span class="logo" data-icono="cohete"></span>
+            <div>
+              <h2>El evento</h2>
+              <p class="sub">Tres pasos: levantar los entornos (unos 25 minutos, en paralelo), reiniciar todo (apaga el validador,
+                repara las fallas y deja el panel en cero) y, a la hora del arranque, comenzar el juego. Comenzar prende el validador y siembra una falla por vez por equipo, cada uno en un orden sorteado: la que
+                sigue sale apenas el validador da por resuelta la anterior. Lo de abajo sigue para mover a mano.</p>
+            </div>
+          </div>
+          <div class="fila">
+            <button id="levantar"><span data-icono="servidor"></span><span id="levantar-texto">Levantar los entornos</span></button>
+            <button id="reiniciar" class="peligro" title="Apaga el validador, repara todas las fallas y deja el panel en cero"><span data-icono="borrar"></span>Reiniciar todo</button>
+            <span class="chip" id="secuencia-estado">—</span>
+            <button id="secuencia-boton" class="principal"><span data-icono="cohete"></span><span id="secuencia-texto">—</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion">
+        <div class="seccion-cab">
+          <div class="titulo">
+            <span class="logo" data-icono="servidor"></span>
+            <div>
+              <h2>Equipos</h2>
+              <p class="sub">Cada equipo tiene su clúster, red, base y balanceadores. Desplegar tarda unos 25 minutos y desde ahí
+                cuesta ≈ US$ 1,1 por hora; destruir, unos 15. Un equipo dado de baja conserva su lugar en la lista (que fija la
+                variante de cada falla).</p>
+            </div>
+          </div>
+          <div class="fila">
+            <button id="descargar-todos"><span data-icono="bajar"></span>Descargar acceso de todos</button>
+            <form id="alta" class="fila">
+              <input id="alta-nombre" class="campo" placeholder="nombre del equipo nuevo" autocomplete="off" maxlength="21"
+                pattern="[a-z][a-z0-9-]{1,20}" title="minúsculas, números y guiones; empieza con letra" required>
+              <button class="principal"><span data-icono="mas"></span>Agregar equipo</button>
+            </form>
+          </div>
+        </div>
+        <div class="tabla-scroll"><table id="equipos"></table></div>
+      </section>
+
+      <section class="seccion">
+        <div class="seccion-cab">
+          <div class="titulo">
+            <span class="logo" data-icono="actividad"></span>
+            <div>
+              <h2>Validador</h2>
+              <p class="sub">Revisa cada unos 15 segundos la causa de cada falla sembrada. Prenderlo para el evento y apagarlo al terminar.</p>
+            </div>
+          </div>
+          <div class="tarjeta fila">
+            <span class="chip" id="validador-estado">—</span>
+            <span class="usuario" id="validador-ultimo"></span>
+            <button id="validador-boton"><span data-icono="encender"></span><span id="validador-texto">—</span></button>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="seccion">
+        <div class="seccion-cab">
+          <div class="titulo">
+            <span class="logo" data-icono="code"></span>
+            <div>
+              <h2>Fallas por equipo</h2>
+              <p class="sub">Romper usa la variante de cada equipo (o el valor que se indique). Cada acción es un trabajo de CodeBuild
+                con <code>infra/fallas.sh</code>, uno por equipo a la vez, y tarda de 1 a 4 minutos.</p>
+              <div class="leyenda">El estado lo pone el validador en cada chequeo (cada unos 15 segundos): <span class="chip oculta">oculta</span>
+                <span class="chip rota">rota</span> <span class="chip verificando">verificando</span>
+                <span class="chip resuelta">resuelta</span> <span class="chip atajo">atajo</span> <span class="chip regresion">regresión</span></div>
+            </div>
+          </div>
+          <div class="tarjeta actualizacion"><span data-icono="reloj"></span>
+            <div><small>Última actualización del validador</small><span id="act-texto">—</span></div><span class="punto" id="act-punto"></span></div>
+        </div>
+        <div class="grilla-scroll"><div class="grilla" id="grilla"></div></div>
+      </section>
+
+      <section class="seccion">
+        <div class="seccion-cab">
+          <div class="titulo">
+            <span class="logo" data-icono="lista"></span>
+            <div><h2>Trabajos</h2><p class="sub">Lo último que corrió CodeBuild: quién lo pidió, cómo terminó y su registro.</p></div>
+          </div>
+        </div>
+        <div class="tabla-scroll"><table class="trabajos" id="trabajos"></table></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="confirmar">
+    <form method="dialog">
+      <h2 id="confirmar-titulo"></h2>
+      <p id="confirmar-texto"></p>
+      <div id="confirmar-valor">
+        <label for="valor" id="valor-etiqueta">Valor (opcional)</label>
+        <input id="valor" name="valor" autocomplete="off" maxlength="40">
+      </div>
+      <div class="fila" style="margin-top:16px;justify-content:flex-end">
+        <button value="cancelar">Cancelar</button>
+        <button value="ok" class="principal" id="confirmar-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="clave">
+    <div class="barra-sup"><h2 id="clave-titulo">Consola del equipo</h2><form method="dialog"><button>Cerrar</button></form></div>
+    <p class="usuario">Para repartir al equipo. No queda guardada en la página.</p>
+    <label>Consola</label><div><a id="clave-consola" target="_blank" rel="noopener"></a></div>
+    <label>Usuario</label><div class="fila"><code id="clave-usuario"></code></div>
+    <label>Contraseña</label><div class="fila"><code id="clave-contrasena"></code><button class="chico" id="clave-copiar">Copiar</button></div>
+  </dialog>
+
+  <dialog id="descarga">
+    <form method="dialog">
+      <h2 id="descarga-titulo">Descargar acceso</h2>
+      <p>Un archivo por equipo con todo lo que necesita para empezar: cómo jugar, la consola de AWS con su usuario y
+        contraseña, CloudShell, kubectl, Grafana y el mapa. No tiene fallas ni soluciones. Mandárselo solo a su equipo:
+        tiene la contraseña.</p>
+      <label class="fila"><input type="checkbox" id="descarga-grafana"> Incluir el admin de Grafana (no recomendado: les
+        da control de su propio monitoreo; sin esto entran como visor)</label>
+      <div class="fila" style="margin-top:16px;justify-content:flex-end">
+        <button value="cancelar">Cancelar</button>
+        <button value="ok" class="principal">Descargar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detalle" class="registro">
+    <div class="barra-sup"><h2 id="detalle-titulo">Equipo</h2>
+      <div class="fila"><button class="chico" id="detalle-chequear">Chequear de nuevo</button><form method="dialog"><button>Cerrar</button></form></div></div>
+    <div id="detalle-cuerpo" class="detalle-equipo"></div>
+  </dialog>
+
+  <dialog id="canal" class="registro canal-org">
+    <div class="barra-sup"><h2 id="canal-titulo">Canal del cliente</h2>
+      <div class="fila"><button class="chico" id="canal-copiar">Copiar enlace del equipo</button>
+        <button class="chico" id="canal-abrir">Abrir como el equipo</button><form method="dialog"><button>Cerrar</button></form></div></div>
+    <p class="usuario">Lo que escribe el cliente simulado cuando las sondas ven un síntoma y las respuestas del equipo (el mensaje
+      al cliente que lee el jurado). Acá cada mensaje automático dice qué síntoma lo disparó; el equipo no lo ve.</p>
+    <div class="abiertos" id="canal-abiertos"></div>
+    <div class="en-vivo" id="canal-vivo"></div>
+    <section class="mensajes" id="canal-mensajes"></section>
+    <form id="canal-form" class="responder">
+      <label for="canal-texto">Escribir como el cliente (para lo que las sondas no ven)</label>
+      <select id="canal-plantilla"><option value="">Mensaje preparado…</option></select>
+      <textarea id="canal-texto" rows="3" maxlength="2000" required></textarea>
+      <div class="fila">
+        <label><input type="checkbox" id="canal-pide"> Pide una explicación (habilita la respuesta del equipo)</label>
+        <button class="principal" id="canal-enviar">Enviar como el cliente</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="registro" class="registro">
+    <div class="barra-sup"><h2 id="registro-titulo"></h2><form method="dialog"><button>Cerrar</button></form></div>
+    <pre class="log" id="registro-texto"></pre>
+  </dialog>
+
+  <script src="panel.js"></script>
+</body>
+</html>

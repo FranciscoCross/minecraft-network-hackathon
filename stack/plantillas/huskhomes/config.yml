@@ -1,0 +1,20 @@
+# HuskHomes del survival (ver infra/modules/juego/valores/survival.yaml): solo lo que cambia. Al arrancar, el
+# plugin completa el resto con sus valores por defecto (probado con 4.11).
+# https://william278.net/docs/huskhomes/config-files
+language: es-es # messages-es-es.yml, al lado: la copia corregida
+check_for_updates: false
+database:
+  type: SQLITE # en el disco del survival (entra en el respaldo); no usa conexiones de la base compartida
+general:
+  max_homes: 3
+  teleport_warmup_time: 3 # segundos quieto antes de cada teletransporte; se cancela al moverse o recibir daño
+rtp:
+  # /rtp entre 50 y 450 bloques del spawn (el de /setspawn; sin spawn, del centro). Descarta los lugares fuera del
+  # borde (a 500 del centro, worldborder en survival.yaml) y busca otro.
+  # Por defecto busca entre 500 y 5000, fuera del mapa.
+  region:
+    min: 50
+    max: 450
+cooldowns:
+  cooldown_times:
+    RANDOM_TELEPORT: 60 # segundos entre /rtp (por defecto, 10 minutos)

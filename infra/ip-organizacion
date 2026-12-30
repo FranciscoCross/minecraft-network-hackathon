@@ -1,0 +1,3 @@
+# IP pública (IPv4) de la organización: la única que deja pasar la falla sg-nlb. 203.0.113.10 es una dirección
+# de documentación (RFC 5737): reemplazarla por la IP real desde la que juega la organización. Las líneas con # se ignoran.
+203.0.113.10

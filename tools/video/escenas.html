@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escenas del video promocional</title>
+<!-- Escenas del video (1080x1920). Cada una se elige con el hash (escenas.html#canal). Las de tramos del video real
+     (las que llevan la clase "texto") se capturan con fondo transparente y van encima del video. capturar.mjs pausa
+     todas las animaciones y las adelanta cuadro por cuadro, así que todo lo que se mueve tiene que ser animación CSS. -->
+<style>
+@font-face { font-family: P; font-weight: 600; src: url(../../presentacion/fuentes/poppins-latin-600-normal.woff2); }
+@font-face { font-family: P; font-weight: 700; src: url(../../presentacion/fuentes/poppins-latin-700-normal.woff2); }
+@font-face { font-family: P; font-weight: 800; src: url(../../presentacion/fuentes/poppins-latin-800-normal.woff2); }
+@font-face { font-family: P; font-weight: 900; src: url(../../presentacion/fuentes/poppins-latin-900-normal.woff2); }
+@font-face { font-family: PX; src: url(../../presentacion/fuentes/press-start-2p-latin-400-normal.woff2); }
+:root {
+  --azul: #2e6be6; --rayo: #3a78ef; --azul-hondo: #1f4fd1; --panel: #14204a; --panel-borde: #0b1230;
+  --sombra: rgba(20, 50, 150, .45); --amarillo: #ffd23f; --verde: #86efac; --rojo: #ef4444; --claro: #e3ecff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+body { font-family: P, sans-serif; font-weight: 700; color: #fff; }
+section { display: none; position: absolute; inset: 0; overflow: hidden; }
+section.activa { display: block; }
+
+/* Fondo de los banners: azul con rayos que giran despacio y viñeta */
+.fondo { background: var(--azul); }
+.fondo::before { content: ""; position: absolute; inset: -900px; z-index: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--rayo) 0deg 5deg, var(--azul) 5deg 10deg);
+  animation: gira 40s linear both; }
+.fondo::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0) 30%, rgba(16,48,150,.55) 100%); }
+.fondo > * { position: absolute; z-index: 1; }
+@keyframes gira { to { transform: rotate(30deg); } }
+
+/* Textos */
+.kicker { display: inline-block; font-family: PX, monospace; font-size: 30px; line-height: 1.5; color: var(--amarillo);
+  background: var(--panel); border: 6px solid var(--panel-borde); box-shadow: inset 0 0 0 4px #2b3d7a;
+  padding: 14px 22px 12px; letter-spacing: .02em; animation: salta .45s cubic-bezier(.2,1.6,.4,1) .05s both; }
+h1 { margin: 26px 0 0; font-weight: 900; font-size: 104px; line-height: .98; text-transform: uppercase;
+  letter-spacing: -.01em; text-shadow: 0 8px 0 var(--sombra), 0 2px 18px rgba(0,0,0,.35); }
+h1 .l { display: inline-block; animation: sube .5s cubic-bezier(.2,1.2,.4,1) both; }
+.hl { color: var(--amarillo); }
+.sub { margin: 26px 0 0; font-size: 46px; font-weight: 700; line-height: 1.2; color: var(--claro);
+  text-shadow: 0 3px 12px rgba(0,0,0,.5); animation: aparece .5s ease-out .9s both; }
+@keyframes salta { from { transform: scale(0) rotate(-6deg); opacity: 0; } }
+@keyframes sube { from { transform: translateY(70px); opacity: 0; } }
+@keyframes aparece { from { opacity: 0; transform: translateY(20px); } }
+@keyframes entra { from { opacity: 0; } }
+
+/* Texto encima del video real: abajo, sobre un degradé, fuera de las zonas que tapan las aplicaciones */
+.texto .degrade { position: absolute; left: 0; right: 0; bottom: 0; height: 1000px; animation: entra .4s ease-out both;
+  background: linear-gradient(to bottom, rgba(8,18,60,0) 0%, rgba(8,18,60,.72) 45%, rgba(8,18,60,.88) 100%); }
+.texto .cap { position: absolute; left: 70px; right: 70px; bottom: 400px; }
+.texto .cap.arriba { bottom: auto; top: 250px; }
+.texto .degrade.arriba { bottom: auto; top: 0; transform: scaleY(-1); }
+
+/* Tarjetas e imágenes */
+.marco { background: #fff; border: 8px solid var(--panel-borde); border-radius: 22px; overflow: hidden;
+  box-shadow: 0 24px 0 var(--sombra), 0 30px 60px rgba(0,0,0,.35); }
+.chip { display: inline-block; margin: 0 14px 18px 0; padding: 16px 28px; border-radius: 999px; background: #fff;
+  color: var(--azul-hondo); font-size: 38px; font-weight: 800; box-shadow: 0 8px 0 var(--sombra);
+  animation: salta .45s cubic-bezier(.2,1.6,.4,1) both; }
+
+/* ---- Arquitectura */
+#arquitectura .titulo { left: 70px; right: 70px; top: 230px; }
+#arquitectura .marco { left: 40px; right: 40px; top: 680px; height: 740px; animation: sube .6s cubic-bezier(.2,1.2,.4,1) .5s both; }
+#arquitectura .marco img { position: absolute; top: 0; left: 0; height: 740px; transform-origin: 40% 45%; animation: paneo 5.4s ease-in-out .5s both; }
+@keyframes paneo { 0% { transform: translateX(0) scale(1); } 100% { transform: translateX(-420px) scale(1.3); } }
+#arquitectura .chips { left: 70px; right: 40px; top: 1480px; }
+
+/* ---- Fallas */
+#fallas .titulo { left: 70px; right: 70px; top: 230px; }
+#fallas .mc { width: 820px; border-width: 8px; animation: golpe .5s cubic-bezier(.2,1.4,.4,1) both; }
+#fallas .mc img { display: block; width: 100%; }
+@keyframes golpe { 0% { transform: translateY(-60px) scale(1.25) rotate(var(--r)); opacity: 0; }
+  60% { opacity: 1; } 75% { transform: translate(6px, 4px) rotate(var(--r)); } 100% { transform: rotate(var(--r)); } }
+.logro { left: 90px; right: 90px; top: 1460px; display: flex; gap: 26px; align-items: center; padding: 26px 30px;
+  background: #212121; border: 6px solid #000; box-shadow: inset 0 0 0 5px #555, 0 14px 0 rgba(0,0,0,.35);
+  animation: logro .6s cubic-bezier(.2,1.3,.4,1) 4.4s both; }
+.logro svg { width: 104px; height: 104px; flex: none; }
+.logro b { display: block; font-family: PX, monospace; font-weight: 400; font-size: 30px; color: var(--amarillo); line-height: 1.5; }
+.logro span { font-family: PX, monospace; font-size: 28px; color: #fff; line-height: 1.5; }
+@keyframes logro { from { transform: translateY(160px); opacity: 0; } }
+
+/* ---- Canal del cliente (la página real, con datos de ejemplo) */
+#canal .titulo { left: 70px; right: 70px; top: 220px; }
+#canal .ventana { left: 50px; top: 600px; width: 610px; height: 610px; border: 0; transform: scale(1.6); transform-origin: 0 0;
+  border-radius: 14px; box-shadow: 0 20px 0 var(--sombra); animation: sube .5s cubic-bezier(.2,1.2,.4,1) .2s both; }
+#canal .sello { left: 140px; right: 140px; top: 1600px; text-align: center; padding: 22px 26px; border-radius: 20px;
+  background: var(--amarillo); color: var(--panel); font-size: 46px; font-weight: 900; text-transform: uppercase; line-height: 1.05;
+  box-shadow: 0 10px 0 rgba(0,0,0,.3); transform: rotate(-2deg); animation: sello .45s cubic-bezier(.2,1.6,.4,1) 5.1s both; }
+@keyframes sello { from { transform: scale(2.4) rotate(-8deg); opacity: 0; } }
+
+/* ---- Cierre */
+#cierre .mascota { left: 190px; top: 210px; width: 700px; animation: rebota 1s ease-in-out infinite alternate, salta .6s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes rebota { to { translate: 0 -26px; } }
+#cierre .titulo { left: 70px; right: 70px; top: 760px; text-align: center; }
+#cierre h1 { font-size: 132px; }
+#cierre .corazones { left: 0; right: 0; top: 1380px; display: flex; justify-content: center; gap: 14px; }
+#cierre .corazones svg { width: 92px; height: 92px; }
+#cierre .corazones .lleno { animation: late .35s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes late { from { transform: scale(0); opacity: 0; } }
+#cierre .firma { left: 0; right: 0; top: 1580px; text-align: center; font-family: PX, monospace; font-size: 26px; color: var(--claro);
+  animation: aparece .5s ease-out 3.2s both; }
+</style>
+</head>
+<body>
+
+<!-- Textos encima del video real -->
+<section id="alerta" class="texto">
+  <div class="degrade"></div>
+  <div class="cap">
+    <div class="kicker">ALERTA EN PRODUCCIÓN</div>
+    <h1><span class="l" style="animation-delay:.2s">Se cayó</span> <span class="l hl" style="animation-delay:.35s">producción.</span></h1>
+    <p class="sub">Y cada minuto cuesta dinero.</p>
+  </div>
+</section>
+
+<section id="evento" class="texto">
+  <div class="degrade"></div>
+  <div class="cap">
+    <div class="kicker">TALLER DE NETWORKING</div>
+    <h1><span class="l" style="animation-delay:.2s">Hackatón</span> <span class="l hl" style="animation-delay:.35s">Minecraft</span></h1>
+    <p class="sub">Viernes 30/10 · 3 horas · 4 equipos<br>en la oficina de Craftech</p>
+  </div>
+</section>
+
+<section id="teclado" class="texto">
+  <div class="degrade"></div>
+  <div class="cap">
+    <div class="kicker">NADA DE CHARLA</div>
+    <h1><span class="l" style="animation-delay:.15s">Manos en el</span> <span class="l hl" style="animation-delay:.3s">teclado</span></h1>
+  </div>
+</section>
+
+<section id="orienta" class="texto">
+  <div class="degrade"></div>
+  <div class="cap">
+    <div class="kicker">LA REGLA</div>
+    <h1><span class="l" style="animation-delay:.15s">Quien sabe más</span> <span class="l hl" style="animation-delay:.3s">orienta</span></h1>
+    <p class="sub" style="animation-delay:.6s">…y no toca el teclado.</p>
+  </div>
+</section>
+
+<section id="herramientas" class="texto">
+  <div class="degrade"></div>
+  <div class="cap">
+    <div class="kicker">LAS HERRAMIENTAS</div>
+    <h1 style="font-size:88px"><span class="l" style="animation-delay:.15s">Consola de AWS,</span> <span class="l" style="animation-delay:.3s">CloudShell,</span> <span class="l hl" style="animation-delay:.45s">kubectl, Grafana</span></h1>
+  </div>
+</section>
+
+<section id="roles" class="texto">
+  <div class="degrade"></div>
+  <div class="cap">
+    <div class="kicker">ROLES QUE ROTAN</div>
+    <h1 style="font-size:88px"><span class="l" style="animation-delay:.15s">Uno teclea,</span> <span class="l" style="animation-delay:.3s">otro guía,</span> <span class="l hl" style="animation-delay:.45s">otro responde</span></h1>
+  </div>
+</section>
+
+<section id="tablero" class="texto">
+  <div class="degrade arriba" style="height:640px"></div>
+  <div class="cap arriba" style="top:200px">
+    <div class="kicker">TABLERO EN VIVO</div>
+    <h1 style="font-size:84px"><span class="l" style="animation-delay:.2s">Cada minuto caído:</span> <span class="l hl" style="animation-delay:.35s">−US$ 15</span></h1>
+  </div>
+</section>
+
+<section id="festejo" class="texto">
+  <div class="degrade" style="animation-delay:1.4s"></div>
+  <div class="cap" style="animation: entra .3s ease-in 4.7s reverse both">
+    <div class="kicker" style="animation-delay:1.5s">¡LOGRO DESBLOQUEADO!</div>
+    <h1><span class="l" style="animation-delay:1.65s">Cada error es</span> <span class="l hl" style="animation-delay:1.8s">un logro</span></h1>
+  </div>
+  <div class="cap">
+    <div class="kicker" style="animation-delay:5s">Y GANA…</div>
+    <h1 style="font-size:92px"><span class="l" style="animation-delay:5.15s">quien resuelve</span> <span class="l hl" style="animation-delay:5.3s">todo primero</span></h1>
+    <p class="sub" style="animation-delay:5.8s">…y después lo explica todo.</p>
+  </div>
+</section>
+
+<!-- Escenas completas -->
+<section id="arquitectura" class="fondo">
+  <div class="titulo">
+    <div class="kicker">EL CLIENTE (FICTICIO)</div>
+    <h1><span class="l" style="animation-delay:.15s">Una red de Minecraft</span> <span class="l" style="animation-delay:.3s">en <span class="hl">AWS</span></span></h1>
+  </div>
+  <div class="marco"><img src="../../docs/img/arquitectura-servicio.png" alt=""></div>
+  <div class="chips">
+    <span class="chip" style="animation-delay:1.3s">Un clúster EKS por equipo</span>
+    <span class="chip" style="animation-delay:1.9s">Java por TCP · Bedrock por UDP</span>
+    <span class="chip" style="animation-delay:2.5s">DNS · NLB · ALB · RDS · Valkey</span>
+    <span class="chip" style="animation-delay:3.1s">Grafana y alertas</span>
+  </div>
+</section>
+
+<section id="fallas" class="fondo">
+  <div class="titulo">
+    <div class="kicker">EL JUEGO</div>
+    <h1><span class="l" style="animation-delay:.15s">8 problemas de red.</span> <span class="l hl" style="animation-delay:.3s">Uno por vez.</span></h1>
+  </div>
+  <div class="marco mc" style="--r:-4deg; left:90px; top:690px; animation-delay:.8s"><img src="../../infra/panel/sitio/capturas/nadie-entra.png" alt=""></div>
+  <div class="marco mc" style="--r:3deg; left:150px; top:770px; animation-delay:1.7s"><img src="../../infra/panel/sitio/capturas/error-base-datos.png" alt=""></div>
+  <div class="marco mc" style="--r:-2deg; left:110px; top:850px; animation-delay:2.6s"><img src="../../infra/panel/sitio/capturas/levantando-mundo.png" alt=""></div>
+  <div class="marco mc" style="--r:4deg; left:140px; top:930px; animation-delay:3.5s"><img src="../../infra/panel/sitio/capturas/no-se-pudo-levantar.png" alt=""></div>
+  <div class="logro">
+    <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#ffd23f" d="M1 1h6v1h1v2h-1v1h-1v1h-1v1h1v1h-4v-1h1v-1h-1v-1h-1v-1h-1v-2h1z"/><path fill="#b8860b" d="M2 2h1v2h-1zM3 5h2v1h-2z"/></svg>
+    <div><b>¡Logro desbloqueado!</b><span>Error #1 descubierto</span></div>
+  </div>
+</section>
+
+<section id="canal" class="fondo">
+  <div class="titulo">
+    <div class="kicker">EL CLIENTE ESCRIBE EN VIVO</div>
+    <h1 style="font-size:96px"><span class="l" style="animation-delay:.15s">…y espera una</span> <span class="l hl" style="animation-delay:.3s">explicación</span></h1>
+  </div>
+  <iframe class="ventana" src="canal-demo.html" title="Canal del cliente"></iframe>
+  <div class="sello">Y hay que explicarlo todo</div>
+</section>
+
+<section id="cierre" class="fondo">
+  <img class="mascota" src="../../assets/logo/mascota-sticker.png" alt="">
+  <div class="titulo">
+    <div class="kicker" style="animation-delay:.5s">SE VIENE LA PRÓXIMA EDICIÓN</div>
+    <h1><span class="l" style="animation-delay:.8s">¿Estamos</span> <span class="l hl" style="animation-delay:1s">listos?</span></h1>
+    <p class="sub" style="animation-delay:2.6s">Traigan la notebook.<br>Del resto nos encargamos.</p>
+  </div>
+  <div class="corazones" id="corazones"></div>
+  <div class="firma">CRAFTECH · TALLER DE NETWORKING</div>
+</section>
+
+<script>
+// Corazones pixelados del tablero (tools/panel/index.html): ocho, uno por problema, que se llenan de a uno.
+const HEART = ['.OO.OO.', 'OWRORRO', 'ORRRRRO', 'ORRRRRO', '.ORRRO.', '..ORO..', '...O...'];
+const svg = (pal, cls, delay) => '<svg class="' + cls + '" style="animation-delay:' + delay + 's" viewBox="0 0 7 7" shape-rendering="crispEdges">' +
+  HEART.map((r, y) => [...r].map((ch, x) => pal[ch] ? '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + pal[ch] + '"/>' : '').join('')).join('') + '</svg>';
+document.getElementById('corazones').innerHTML =
+  Array.from({ length: 8 }, (_, k) => svg({ O: '#450a0a', R: '#ef4444', W: '#fecaca' }, 'lleno', 1.4 + k * 0.14)).join('');
+
+const id = decodeURIComponent(location.hash.slice(1)) || 'alerta';
+document.getElementById(id).classList.add('activa');
+</script>
+</body>
+</html>

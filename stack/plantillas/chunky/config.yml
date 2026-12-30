@@ -1,0 +1,9 @@
+# Chunky 1.5.3 (survival): precarga del mundo dentro del borde. Cambia respecto del valor por defecto:
+# continue-on-restart, para que una precarga a medias siga sola al reiniciar, y update-interval, para
+# informar el avance una vez por minuto y no cada segundo (cada línea termina en Loki).
+version: 2
+language: en
+continue-on-restart: true
+force-load-existing-chunks: false
+silent: false
+update-interval: 60

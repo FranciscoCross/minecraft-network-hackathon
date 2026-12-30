@@ -1,0 +1,6 @@
+{
+  "hubServerName": "lobby",
+  "transferMessage": "Volviendo al lobby...",
+  "alreadyConnectedMessage": "Ya estás en el lobby.",
+  "serverNotAvailableMessage": "El lobby no está disponible."
+}

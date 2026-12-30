@@ -1,0 +1,68 @@
+motd: Survival
+respaldo: true
+# Mensaje al entrar (más los comandos de la red, que agrega el módulo). Ver valores/README.md.
+bienvenida:
+  - "Mundo compartido con todos: construye, explora y sobrevive."
+  - { comando: "/spawn", texto: "volver al punto de partida" }
+  - { comando: "/sethome <nombre>", texto: "guardar este lugar como casa (hasta 3)" }
+  - { comando: "/home <nombre>", texto: "ir a una de tus casas (/homes las lista)" }
+  - { comando: "/tpa <jugador>", texto: "pedir ir hasta alguien (/tpaccept para aceptar)" }
+  - { comando: "/back", texto: "volver al lugar anterior o a donde moriste" }
+  - { comando: "/rtp", texto: "ir a un lugar al azar del mapa" }
+  - { comando: "/warp", texto: "lugares que marcó la organización" }
+plugins:
+  # BlueMap (MIT): mapa web 3D del mundo, en el puerto 8100.
+  - https://cdn.modrinth.com/data/swbUV1cr/versions/w7JKRF0Q/bluemap-5.27-paper.jar
+  # CoreProtect CE (Artistic-2.0): registra quién puso o rompió cada bloque y permite deshacerlo
+  # (/co inspect, /co rollback). Base SQLite en el disco del servidor, incluida en el respaldo.
+  - https://cdn.modrinth.com/data/Lu3KuzdV/versions/3sehX6Sg/CoreProtect-CE-24.1.jar
+  # Chunky (GPL-3.0): precarga el mundo dentro del borde.
+  - https://cdn.modrinth.com/data/fALzjamp/versions/MdY6JATr/Chunky-Bukkit-1.5.3.jar
+  # HuskHomes (Apache-2.0): /spawn, casas, /tpa, /back, /rtp y warps. Los jugadores tienen los comandos sin
+  # configurar permisos; /setspawn, /setwarp y /tp son de admin. Datos en SQLite en este disco: el spawn y las
+  # casas sobreviven a los reinicios y entran en el respaldo.
+  - https://cdn.modrinth.com/data/J6U9o3JG/versions/MznzQDLE/HuskHomes-Paper-4.11.jar
+archivos:
+  /plugins/BlueMap/core.conf: ../../../stack/plantillas/bluemap/core.conf
+  # Render en pausa con jugadores, y solo el mapa del mundo (sin nether ni end).
+  /plugins/BlueMap/plugin.conf: ../../../stack/plantillas/bluemap/plugin.conf
+  /plugins/BlueMap/maps/world.conf: ../../../stack/plantillas/bluemap/maps/world.conf
+  /plugins/Chunky/config.yml: ../../../stack/plantillas/chunky/config.yml
+  # Sin spawn.yml: lo escribe /setspawn en el disco y ningún arranque lo pisa.
+  /plugins/HuskHomes/config.yml: ../../../stack/plantillas/huskhomes/config.yml
+  /plugins/HuskHomes/messages-es-es.yml: ../../../stack/plantillas/huskhomes/messages-es-es.yml
+puertos:
+  # Service survival-mapa. publico: LoadBalancer en local; en EKS, detrás del ALB (TargetGroupBinding).
+  mapa: { puerto: 8100, publico: true }
+# Rendimiento (ver infra/README.md, Rendimiento). Medido en k3d con 18 bots caminando (14/10/2026): tick promedio
+# de 29-46 ms a 7-8 ms y CPU de 1 núcleo a 0,3-0,5. Valores de https://paper-chan.moe/paper-optimization/ para
+# simulación 5: monstruos que aparecen hasta 4 chunks del jugador y se borran a 64 bloques en horizontal (en
+# vertical, lo de Minecraft: las granjas de altura siguen funcionando).
+ajustes:
+  spigot.yml:
+    world-settings.default.mob-spawn-range: 4
+  config/paper-world-defaults.yml:
+    entities.spawning.despawn-ranges.monster.hard: { horizontal: 64, vertical: default }
+    # Redstone más eficiente; algún circuito puede comportarse distinto que en Minecraft.
+    misc.redstone-implementation: ALTERNATE_CURRENT
+    environment.optimize-explosions: true
+    tick-rates.grass-spread: 4
+    tick-rates.mob-spawner: 2
+env:
+  # Se ve el terreno hasta 7 chunks y se simula (mobs, cultivos, redstone) hasta 5. Por defecto, 10 y 10.
+  VIEW_DISTANCE: "7"
+  SIMULATION_DISTANCE: "5"
+  # Por defecto 20: con más jugadores en la red, el resto recibía "servidor lleno".
+  MAX_PLAYERS: "100"
+  # Borde de 1000 x 1000 bloques centrado en 0 0, y precarga de todo lo que queda adentro (~3900 chunks):
+  # explorar no genera terreno nuevo, que es lo que más baja los TPS. Chunky retoma solo una precarga a
+  # medias (continue-on-restart); si ya terminó, start la vuelve a recorrer, pero sobre chunks existentes
+  # es rápido.
+  RCON_CMDS_STARTUP: |
+    worldborder center 0 0
+    worldborder set 1000
+    chunky world world
+    chunky shape square
+    chunky center 0 0
+    chunky radius 500
+    chunky start

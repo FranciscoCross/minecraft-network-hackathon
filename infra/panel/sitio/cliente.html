@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Canal del cliente</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main class="canal">
+    <div class="barra-sup">
+      <div class="titulo">
+        <span class="logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+        <div>
+          <h1 id="titulo">Canal del cliente</h1>
+          <p class="sub">Aquí escribe el cliente cuando sus jugadores tienen problemas. Cuando el servicio vuelva a
+            funcionar, les pedirá una explicación: respondan en este mismo canal. El jurado evalúa esas respuestas.</p>
+        </div>
+      </div>
+      <div class="fila">
+        <button id="avisos" title="Reproduce un sonido y muestra una notificación con cada mensaje nuevo">🔕 Activar avisos</button>
+        <div class="tarjeta actualizacion"><div><small>Actualizado</small><span id="actualizado">—</span></div><span class="punto" id="punto"></span></div>
+      </div>
+    </div>
+    <div id="aviso" class="aviso" hidden></div>
+
+    <section class="mensajes" id="mensajes" aria-live="polite"></section>
+
+    <form class="responder tarjeta" id="responder" hidden>
+      <label for="texto">Respuesta al cliente</label>
+      <p class="sub" id="espera">Podrán responder cuando el cliente les pida una explicación de lo ocurrido.</p>
+      <textarea id="texto" rows="4" maxlength="2000" required
+        placeholder="Qué pasó, qué hicieron y qué deben hacer los jugadores, en términos que el cliente entienda"></textarea>
+      <div class="fila">
+        <input id="autor" class="campo" maxlength="40" autocomplete="name" placeholder="Nombre de quien responde (opcional)">
+        <span class="usuario" id="contador">0 / 2000</span>
+        <button class="principal" id="enviar">Enviar</button>
+      </div>
+    </form>
+  </main>
+  <script src="cliente.js"></script>
+</body>
+</html>

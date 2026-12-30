@@ -1,0 +1,23 @@
+{
+  "_": "Guion del video horizontal para mostrar la hackatón a otros equipos (90 s, 1920x1080, 30 fps): qué se aprende, desafíos (temas, sin soluciones), elementos y jugabilidad. Escenas de video real en disposición lateral (el video vertical en un recuadro a la derecha, desenfocado de fondo, y el texto a la izquierda). Los cortes caen en compases de la música (120 BPM: un compás cada 2 s).",
+  "escenas_html": "escenas-16x9.html",
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "recursos": ["panel", "tablero", "diapo-juega"],
+  "musica": [[0, 6, "intro"], [6, 26, "groove"], [26, 78, "melodia"], [78, 80, "redoble"], [80, 88, "festejo"], [88, 90, "final"]],
+  "escenas": [
+    { "id": "portada",    "dur": 6,  "video": 0.0,  "disposicion": "lateral" },
+    { "id": "escenario",  "dur": 8,  "html": true },
+    { "id": "aprende",    "dur": 12, "html": true },
+    { "id": "desafios",   "dur": 14, "html": true },
+    { "id": "elementos",  "dur": 20, "html": true },
+    { "id": "paso1",      "dur": 4,  "video": 4.0,  "disposicion": "lateral" },
+    { "id": "paso2",      "dur": 4,  "video": 17.9, "disposicion": "lateral" },
+    { "id": "paso3",      "dur": 4,  "video": 37.6, "disposicion": "lateral" },
+    { "id": "paso4",      "dur": 4,  "video": 40.6, "disposicion": "lateral" },
+    { "id": "paso5",      "dur": 4,  "video": 31.7, "disposicion": "lateral" },
+    { "id": "festejo",    "dur": 4,  "video": 52.05, "disposicion": "lateral" },
+    { "id": "cierre",     "dur": 6,  "html": true }
+  ]
+}

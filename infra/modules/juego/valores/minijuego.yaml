@@ -1,0 +1,77 @@
+motd: Minijuego
+# Mensaje al entrar (más los comandos de la red, que agrega el módulo). Ver valores/README.md.
+bienvenida:
+  - "Haz clic en los NPCs de la plaza para jugar solo o en grupo."
+  - { comando: "/parkour join", texto: "jugar solo" }
+  - { comando: "/parkour leave", texto: "salir del recorrido y volver a la plaza" }
+  - { comando: "/ipp multiplayer", texto: "crear una sala: carrera o equipo" }
+  - { comando: "/ipp invite <jugador>", texto: "invitar a alguien a tu sala" }
+  - { comando: "/ipp lobbies", texto: "ver las salas abiertas y unirte" }
+plugins:
+  # Infinite Parkour Reborn (LGPL-3.0): parkour generado al azar, sin mapa. Trae los modos de IP+:
+  # individual, Duels (carrera, hasta 16) y Team Survival (recorrido compartido, hasta 4), al mismo tiempo.
+  - https://cdn.modrinth.com/data/f0CFJW6m/versions/lSysTp4T/IP-6.0.1.jar
+  # NPCs de la plaza de entrada.
+  - https://cdn.modrinth.com/data/EeyAn23L/versions/LigxTtVw/FancyNpcs-2.12.1.jar
+archivos:
+  # Sin modo proxy: se llega a la plaza y se elige el modo con los NPCs; al salir se vuelve a la plaza.
+  /plugins/IP/config.yml: ../../../stack/plantillas/ip/config.yml
+  # Al terminar una partida en grupo, de vuelta a la plaza.
+  /plugins/IP/plus/config.yml: ../../../stack/plantillas/ip/plus-config.yml
+env:
+  # Rendimiento (ver infra/README.md, Rendimiento): sin monstruos, alcanza con simular 4 chunks; ver el
+  # terreno hasta 6 achica lo que se manda al entrar (225 chunks por jugador contra 625 con 10).
+  VIEW_DISTANCE: "6"
+  SIMULATION_DISTANCE: "4"
+  MAX_PLAYERS: "100" # por defecto 20
+  MODE: adventure
+  DIFFICULTY: peaceful
+  SPAWN_MONSTERS: "false"
+  SPAWN_ANIMALS: "false"
+  PVP: "false"
+  # Plaza de entrada flotante (y 199, centro 0 0), con paredes invisibles. Un NPC por opción, sin
+  # comandos para el jugador: norte solo, este en grupo (crear sala), oeste unirse a una sala abierta,
+  # sur volver al lobby. Los menús de grupo son del plugin (clic en ítems).
+  RCON_CMDS_STARTUP: |
+    forceload add -8 -8 8 8
+    fill -8 199 -8 8 199 8 gold_block
+    fill -7 199 -7 7 199 7 smooth_quartz
+    fill -8 200 -8 8 202 -8 barrier
+    fill -8 200 8 8 202 8 barrier
+    fill -8 200 -8 -8 202 8 barrier
+    fill 8 200 -8 8 202 8 barrier
+    setworldspawn 0 200 0
+    gamerule respawn_radius 0
+    gamerule advance_time false
+    gamerule advance_weather false
+    time set 6000
+    weather clear
+    kill @e[type=text_display,tag=plaza]
+    summon text_display 0.5 203.2 0.5 {text:{text:"PARKOUR",color:"gold",bold:true},billboard:"center",Tags:["plaza"],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2f,2f,2f]}}
+    summon text_display 0.5 202.4 0.5 {text:{text:"Elige cómo jugar y haz clic",color:"gray"},billboard:"center",Tags:["plaza"]}
+# NPCs (FancyNpcs): en = x, y, z (centro del bloque) y hacia dónde mira (0 sur, 90 oeste, 180 norte, -90 este).
+# Cada acción es "tipo valor"; en console_command, {player} es quien hizo clic. Ver valores/README.md.
+npcs:
+  solo:
+    texto: "<green><b>SOLO</b><newline><gray>Tu propio recorrido"
+    en: [0.5, 200, -4.5, 0]
+    brillo: green
+    acciones:
+      - "player_command parkour join"
+  grupo:
+    texto: "<gold><b>EN GRUPO</b><newline><gray>Crea una sala: carrera o equipo"
+    en: [5.5, 200, 0.5, 90]
+    brillo: gold
+    acciones:
+      - "player_command ipp multiplayer"
+  salas:
+    texto: "<aqua><b>UNIRSE A UNA SALA</b><newline><gray>Juega con otros"
+    en: [-4.5, 200, 0.5, -90]
+    brillo: aqua
+    acciones:
+      - "player_command ipp lobbies"
+  volver:
+    texto: "<white><b>VOLVER AL LOBBY</b>"
+    en: [0.5, 200, 5.5, 180]
+    acciones:
+      - "send_to_server lobby"

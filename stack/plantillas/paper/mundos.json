@@ -1,0 +1,82 @@
+{
+  "patches": [
+    {
+      "file": "/data/config/paper-global.yml",
+      "ops": [
+        {
+          "$set": {
+            "path": "$.proxies.velocity.enabled",
+            "value": true
+          }
+        },
+        {
+          "$set": {
+            "path": "$.proxies.velocity.online-mode",
+            "value": ${MC_ONLINE_MODE}
+          }
+        },
+        {
+          "$set": {
+            "path": "$.proxies.velocity.secret",
+            "value": "${PAPER_FORWARDING_SECRET}"
+          }
+        }
+      ]
+    },
+    {
+      "file": "/data/config/paper-world-defaults.yml",
+      "ops": [
+        {
+          "$set": {
+            "path": "$.chunks.prevent-moving-into-unloaded-chunks",
+            "value": true
+          }
+        },
+        {
+          "$set": {
+            "path": "$.entities.spawning.despawn-ranges.monster.hard",
+            "value": {
+              "horizontal": 64,
+              "vertical": "default"
+            }
+          }
+        },
+        {
+          "$set": {
+            "path": "$.misc.redstone-implementation",
+            "value": "ALTERNATE_CURRENT"
+          }
+        },
+        {
+          "$set": {
+            "path": "$.environment.optimize-explosions",
+            "value": true
+          }
+        },
+        {
+          "$set": {
+            "path": "$.tick-rates.grass-spread",
+            "value": 4
+          }
+        },
+        {
+          "$set": {
+            "path": "$.tick-rates.mob-spawner",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "file": "/data/spigot.yml",
+      "ops": [
+        {
+          "$set": {
+            "path": "$.world-settings.default.mob-spawn-range",
+            "value": 4
+          }
+        }
+      ]
+    }
+  ]
+}

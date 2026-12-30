@@ -1,0 +1,29 @@
+# Copiar a terraform.tfvars (no se versiona).
+# dominio = "hackaton.<dominio>"   # pendiente: subdominio delegado
+
+online_mode = false
+
+equipos = {
+  # Primero, un equipo sano para validar todo de punta a punta.
+  staff = {
+    cidr_vpc = "10.50.0.0/24"
+  }
+
+  # Ejemplo con fallas (valores distintos por equipo):
+  # rojo = {
+  #   cidr_vpc = "10.50.1.0/24"
+  #   fallas = {
+  #     a1_srv_puerto           = 25566
+  #     a2_sg_origen            = "203.0.113.17/32"
+  #     a3_tg_puerto            = 25577
+  #     a4_sin_haproxy          = true
+  #     a5_nacl_sin_efimeros    = true
+  #     b1_lobby_host           = "loby"
+  #     b2_secreto_distinto     = true
+  #     b3_minijuego_aislado    = true
+  #     b4_survival_mem_limite  = "1536m"
+  #     c1_rcon_backup_distinto = true
+  #     c2_puerto_metricas_mj   = 9941
+  #   }
+  # }
+}

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>English scenes, horizontal video</title>
+<!-- Escenas del video horizontal en inglés (1920x1080), con la estructura rearmada: gancho de 8 s con tomas reales,
+     título, los cuatro bloques (qué se aprende, desafíos, el kit, jugabilidad) con tomas intercaladas, tablero, festejo
+     y cierre. Las tomas reales van a pantalla completa ("lleno" en armar.py) con el texto abajo a la izquierda (.toma).
+     Se eligen con el hash (escenas-16x9-en.html#gancho1). Desafíos: solo síntoma y tema, nunca la causa ni la solución. -->
+<style>
+@font-face { font-family: P; font-weight: 600; src: url(../../presentacion/fuentes/poppins-latin-600-normal.woff2); }
+@font-face { font-family: P; font-weight: 700; src: url(../../presentacion/fuentes/poppins-latin-700-normal.woff2); }
+@font-face { font-family: P; font-weight: 800; src: url(../../presentacion/fuentes/poppins-latin-800-normal.woff2); }
+@font-face { font-family: P; font-weight: 900; src: url(../../presentacion/fuentes/poppins-latin-900-normal.woff2); }
+@font-face { font-family: PX; src: url(../../presentacion/fuentes/press-start-2p-latin-400-normal.woff2); }
+:root {
+  --azul: #2e6be6; --rayo: #3a78ef; --azul-hondo: #1f4fd1; --panel: #14204a; --panel-borde: #0b1230; --panel-luz: #2b3d7a;
+  --sombra: rgba(20, 50, 150, .45); --amarillo: #ffd23f; --verde: #86efac; --rojo: #ef4444; --claro: #e3ecff;
+  --salta: cubic-bezier(.2, 1.6, .4, 1); --sube: cubic-bezier(.2, 1.2, .4, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+body { font-family: P, sans-serif; font-weight: 700; color: #fff; }
+section { display: none; position: absolute; inset: 0; overflow: hidden; }
+section.activa { display: block; }
+.abs { position: absolute; }
+
+/* Fondo de los banners: azul con rayos que giran despacio y viñeta */
+.fondo { background: var(--azul); }
+.fondo::before { content: ""; position: absolute; inset: -1200px; z-index: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--rayo) 0deg 5deg, var(--azul) 5deg 10deg);
+  animation: gira 40s linear both; }
+.fondo::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0) 30%, rgba(16,48,150,.6) 100%); }
+.fondo > * { position: absolute; z-index: 1; }
+@keyframes gira { to { transform: rotate(25deg); } }
+
+/* Textos */
+.kicker { display: inline-block; font-family: PX, monospace; font-size: 24px; line-height: 1.5; color: var(--amarillo);
+  background: var(--panel); border: 5px solid var(--panel-borde); box-shadow: inset 0 0 0 3px var(--panel-luz);
+  padding: 10px 18px 8px; animation: salta .45s var(--salta) .05s both; }
+h1 { margin: 20px 0 0; font-weight: 900; font-size: 84px; line-height: 1; text-transform: uppercase;
+  text-shadow: 0 7px 0 var(--sombra), 0 2px 16px rgba(0,0,0,.3); }
+h1 .l { display: inline-block; animation: sube .5s var(--sube) both; }
+.hl { color: var(--amarillo); }
+.sub { margin: 22px 0 0; font-size: 36px; font-weight: 700; line-height: 1.3; color: var(--claro); animation: aparece .5s ease-out .8s both; }
+@keyframes salta { from { transform: scale(0) rotate(-6deg); opacity: 0; } }
+@keyframes sube { from { transform: translateY(60px); opacity: 0; } }
+@keyframes aparece { from { opacity: 0; transform: translateY(18px); } }
+@keyframes entra { from { opacity: 0; } }
+@keyframes sale { to { opacity: 0; } }
+.chip { display: inline-block; margin: 0 12px 14px 0; padding: 12px 24px; border-radius: 999px; background: #fff;
+  color: var(--azul-hondo); font-size: 30px; font-weight: 800; box-shadow: 0 7px 0 var(--sombra); animation: salta .45s var(--salta) both; }
+.marco { background: #fff; border: 7px solid var(--panel-borde); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 0 var(--sombra), 0 26px 50px rgba(0,0,0,.35); }
+
+/* Capítulos: la tira de arriba con los cuatro bloques y el actual resaltado */
+.capitulos { left: 100px; top: 44px; display: flex; gap: 12px; animation: entra .4s ease-out both; }
+.capitulos span { font-family: PX, monospace; font-size: 16px; padding: 9px 14px 7px; border-radius: 6px; color: #e3ecff;
+  background: rgba(11,18,48,.75); border: 2px solid rgba(255,255,255,.18); }
+.capitulos span.actual { color: var(--panel); background: var(--amarillo); border-color: var(--amarillo); }
+
+/* Video real en disposición lateral: degradé a la izquierda para el texto y marco alrededor del recuadro */
+.texto .degrade { position: absolute; inset: 0; animation: entra .4s ease-out both;
+  background: linear-gradient(to right, rgba(8,18,60,.9) 0%, rgba(8,18,60,.82) 50%, rgba(8,18,60,.35) 66%, rgba(8,18,60,0) 74%); }
+.texto .recuadro { position: absolute; left: 1282px; top: 61px; width: 546px; height: 958px; border: 8px solid #fff; border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--panel-borde), 0 24px 60px rgba(0,0,0,.5); }
+.texto .izq { position: absolute; left: 100px; width: 1080px; }
+
+/* ---- Portada (video real) */
+#portada h1 { font-size: 132px; }
+
+/* ---- Escenario */
+#escenario .izq { left: 100px; top: 140px; width: 820px; }
+#escenario ul { margin: 34px 0 0; padding: 0; list-style: none; }
+#escenario li { font-size: 34px; line-height: 1.3; margin-bottom: 22px; padding-left: 46px; position: relative; animation: aparece .5s ease-out both; }
+#escenario li::before { content: ""; position: absolute; left: 0; top: 12px; width: 22px; height: 22px; background: var(--amarillo); box-shadow: 4px 4px 0 var(--panel-borde); }
+#escenario .marco { left: 980px; top: 250px; width: 860px; height: 470px; animation: sube .6s var(--sube) .4s both; }
+#escenario .marco img { position: absolute; left: 0; top: 0; width: 860px; transform-origin: 45% 45%; animation: acerca 7.4s ease-in-out .4s both; }
+@keyframes acerca { to { transform: scale(1.35) translateX(-40px); } }
+
+/* ---- Qué se aprende */
+#aprende .titulo { left: 100px; top: 130px; right: 100px; }
+#aprende .grilla { left: 100px; right: 100px; top: 380px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.tarjeta { background: var(--panel); border: 5px solid var(--panel-borde); box-shadow: inset 0 0 0 3px var(--panel-luz), 0 10px 0 rgba(10,20,70,.35);
+  border-radius: 8px; padding: 26px 30px; animation: salta .45s var(--salta) both; }
+.tarjeta b { display: block; font-size: 38px; font-weight: 900; color: var(--amarillo); line-height: 1.1; }
+.tarjeta span { display: block; margin-top: 10px; font-size: 27px; font-weight: 600; color: var(--claro); line-height: 1.3; }
+#aprende .pie { left: 100px; right: 100px; top: 900px; text-align: center; animation: salta .5s var(--salta) 6.8s both; }
+.capsula { display: inline-block; background: var(--amarillo); color: var(--panel); font-size: 36px; font-weight: 900; padding: 18px 34px;
+  border-radius: 16px; box-shadow: 0 9px 0 rgba(0,0,0,.3); }
+
+/* ---- Desafíos */
+#desafios .titulo { left: 100px; top: 130px; right: 100px; }
+#desafios .grilla { left: 100px; right: 100px; top: 370px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+#desafios .tarjeta { position: relative; padding: 24px 26px 22px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+#desafios .tarjeta .num { position: absolute; right: 18px; top: 16px; font-family: PX, monospace; font-size: 18px; color: rgba(227,236,255,.8); }
+#desafios .tarjeta q { display: block; font-size: 32px; font-weight: 800; line-height: 1.2; color: #fff; quotes: "“" "”"; padding-right: 30px; }
+#desafios .tema { align-self: flex-start; margin-top: 18px; font-family: PX, monospace; font-size: 17px; color: var(--panel);
+  background: var(--verde); padding: 8px 12px 6px; border-radius: 4px; }
+#desafios .pie { left: 100px; right: 100px; top: 905px; text-align: center; animation: salta .5s var(--salta) 8.4s both; }
+#desafios .pie .capsula { font-size: 32px; }
+
+/* ---- Elementos */
+#elementos .titulo { left: 100px; top: 130px; width: 700px; }
+#elementos h1 { font-size: 72px; }
+#elementos .lista { left: 100px; top: 360px; width: 660px; }
+#elementos .item { position: relative; padding: 12px 0 12px 30px; margin-bottom: 8px; opacity: .45;
+  animation: activo 3.2s linear both; animation-delay: var(--d); }
+#elementos .item::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 9px; background: rgba(255,255,255,.35); }
+#elementos .item b { display: block; font-size: 34px; font-weight: 900; line-height: 1.1; }
+#elementos .item span { display: block; font-size: 23px; font-weight: 600; color: var(--claro); line-height: 1.3; max-height: 0; overflow: hidden;
+  animation: abre 3.2s linear both; animation-delay: var(--d); }
+#elementos .item.ultimo, #elementos .item.ultimo span { animation-duration: 99s; }
+@keyframes activo { 0%, 100% { opacity: .45; } 4%, 96% { opacity: 1; } }
+@keyframes abre { 0%, 100% { max-height: 0; } 6%, 94% { max-height: 80px; } }
+#elementos .item i { position: absolute; left: 0; top: 14px; bottom: 14px; width: 9px; background: var(--amarillo); transform-origin: top;
+  animation: barra 3.2s linear both; animation-delay: var(--d); }
+#elementos .item.ultimo i { animation-duration: 99s; }
+@keyframes barra { 0%, 100% { transform: scaleY(0); } 5%, 95% { transform: scaleY(1); } }
+#elementos .pantalla { left: 820px; top: 250px; width: 1000px; height: 563px; background: #0b1230; animation: sube .6s var(--sube) .2s both; }
+#elementos .vista { position: absolute; inset: 0; opacity: 0; animation: vista 3.2s linear both; animation-delay: var(--d); }
+#elementos .vista.ultimo { animation-duration: 99s; }
+@keyframes vista { 0%, 100% { opacity: 0; } 5%, 95% { opacity: 1; } }
+#elementos .vista img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+#elementos .vista img.contener { object-fit: contain; background: #fff; }
+#elementos .vista iframe { position: absolute; left: 0; top: 0; width: 667px; height: 375px; border: 0; transform: scale(1.5); transform-origin: 0 0; }
+#elementos .leyenda { position: absolute; left: 0; right: 0; bottom: -64px; text-align: center; font-family: PX, monospace; font-size: 18px; color: var(--claro); }
+
+/* Validador: líneas de sondas que aparecen de a una */
+.sondas { padding: 34px 40px; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 25px; line-height: 1.7; color: #c7d6ff; background: #0b1230; height: 100%; }
+.sondas div { white-space: nowrap; animation: entra .15s linear both; }
+.sondas .ok { color: var(--verde); } .sondas .mal { color: #fca5a5; } .sondas .t { color: #a9b8e0; }
+
+/* ---- Jugabilidad (video real) */
+.paso .izq { top: 150px; }
+.paso .numero { font-family: PX, monospace; font-size: 30px; color: var(--amarillo); animation: salta .4s var(--salta) both; }
+.paso h1 { font-size: 104px; margin-top: 24px; }
+.paso .sub { font-size: 40px; width: 1000px; animation-delay: .5s; }
+.paso .puntos5 { position: absolute; left: 100px; top: 880px; display: flex; gap: 16px; }
+.paso .puntos5 span { width: 140px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.22); }
+.paso .puntos5 span.hecho { background: var(--amarillo); }
+.paso .puntos5 span.ahora { background: var(--amarillo); animation: carga 4s linear both; transform-origin: left; }
+@keyframes carga { from { transform: scaleX(.05); } }
+
+/* ---- Cierre */
+#cierre .mascota { left: 110px; top: 300px; width: 640px; animation: rebota 1s ease-in-out infinite alternate, salta .6s var(--salta) both; }
+@keyframes rebota { to { translate: 0 -22px; } }
+#cierre .der { left: 840px; top: 170px; width: 1000px; }
+#cierre h1 { font-size: 96px; }
+#cierre .datos { margin-top: 40px; }
+#cierre .firma { left: 0; right: 0; top: 980px; text-align: center; font-family: PX, monospace; font-size: 22px; color: #fff; animation: aparece .5s ease-out 3s both; }
+
+/* ===== Versión en inglés: tomas a pantalla completa (disposición "lleno" de armar.py) ===== */
+.toma .sombra { position: absolute; inset: 0; animation: entra .3s ease-out both;
+  background: linear-gradient(to top, rgba(8,18,60,.92) 0%, rgba(8,18,60,.7) 30%, rgba(8,18,60,0) 62%),
+              linear-gradient(to right, rgba(8,18,60,.55) 0%, rgba(8,18,60,0) 55%); }
+.toma .cap { position: absolute; left: 100px; bottom: 100px; width: 1500px; }
+.toma h1 { font-size: 118px; }
+.toma .sub { font-size: 42px; width: 1150px; animation-delay: .45s; }
+.flash { position: absolute; inset: 0; background: #fff; animation: destello .28s ease-out both; z-index: 5; }
+@keyframes destello { from { opacity: .9; } to { opacity: 0; } }
+.kicker.rojo { background: var(--rojo); color: #fff; border-color: #7f1d1d; box-shadow: inset 0 0 0 3px #fca5a5; }
+.late { animation: salta .45s var(--salta) .05s both, pulso .5s ease-in-out .5s infinite alternate !important; }
+@keyframes pulso { to { filter: brightness(1.35); } }
+
+/* Burbujas del cliente encima de la toma */
+.burbujas { position: absolute; right: 110px; top: 110px; width: 760px; display: flex; flex-direction: column; gap: 22px; }
+.burbuja { background: #fff; color: #0b1230; border-radius: 26px 26px 26px 6px; padding: 24px 30px 26px; box-shadow: 0 14px 0 rgba(10,20,70,.35), 0 20px 40px rgba(0,0,0,.35);
+  animation: salta .4s var(--salta) both; transform-origin: 0 100%; }
+.burbuja .quien { display: flex; justify-content: space-between; font-size: 24px; font-weight: 800; color: #1f4fd1; margin-bottom: 6px; }
+.burbuja .quien span { color: #64748b; font-weight: 600; }
+.burbuja p { margin: 0; font-size: 36px; font-weight: 800; line-height: 1.2; }
+
+/* Pasos de la jugabilidad a pantalla completa */
+.toma .numero { font-family: PX, monospace; font-size: 30px; color: var(--amarillo); animation: salta .4s var(--salta) both; }
+.toma .puntos5 { position: absolute; right: 100px; bottom: 112px; display: flex; gap: 14px; }
+.toma .puntos5 span { width: 90px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.28); }
+.toma .puntos5 span.hecho { background: var(--amarillo); }
+.toma .puntos5 span.ahora { background: var(--amarillo); animation: carga 4.5s linear both; transform-origin: left; }
+
+/* Tablero: cartel abajo */
+#tablero .cartel { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; }
+
+/* Qué se aprende, versión corta: solo el nombre, más grande */
+#aprende .tarjeta b { font-size: 44px; }
+#aprende .tarjeta span { font-size: 28px; }
+
+/* El kit: seis elementos de 5 s cada uno (en la versión en español eran 3,2 s) */
+#elementos .item, #elementos .item span, #elementos .item i, #elementos .vista { animation-duration: 5s; }
+#elementos .item.ultimo, #elementos .item.ultimo span, #elementos .item.ultimo i, #elementos .vista.ultimo { animation-duration: 99s; }
+
+/* Cierre: invitación (bloque de pasto en voxel y una nube pixelada conectados: Minecraft + AWS) */
+#cierre .arte { left: 150px; top: 170px; width: 620px; height: 760px; }
+#cierre .nube { position: absolute; left: 80px; top: 0; width: 460px; animation: flota 2.2s ease-in-out infinite alternate, salta .6s var(--salta) .2s both; }
+#cierre .bloque { position: absolute; left: 70px; top: 300px; width: 480px; filter: drop-shadow(0 22px 0 rgba(10,20,70,.35));
+  animation: rebota 1.1s ease-in-out infinite alternate, salta .6s var(--salta) both; }
+#cierre .enlace { position: absolute; left: 296px; top: 190px; width: 28px; height: 160px; display: flex; flex-direction: column; justify-content: space-between; }
+#cierre .enlace i { display: block; width: 28px; height: 28px; background: var(--amarillo); box-shadow: 0 5px 0 rgba(10,20,70,.35); animation: late .35s var(--salta) both, titila 1s steps(2) infinite; }
+#cierre .enlace i:nth-child(1) { animation-delay: .6s, .6s; } #cierre .enlace i:nth-child(2) { animation-delay: .75s, .85s; }
+#cierre .enlace i:nth-child(3) { animation-delay: .9s, 1.1s; } #cierre .enlace i:nth-child(4) { animation-delay: 1.05s, 1.35s; }
+@keyframes flota { to { translate: 0 -18px; } }
+@keyframes titila { 50% { opacity: .35; } }
+@keyframes late { from { transform: scale(0); opacity: 0; } }
+#cierre .sub { width: 960px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Gancho: tomas reales a pantalla completa, cortes de 2 s ===== -->
+<section id="gancho1" class="texto toma">
+  <div class="sombra" style="transform:scaleY(-1)"></div>
+  <div class="cap" style="bottom:auto; top:90px">
+    <div class="kicker rojo late">PRODUCTION ALERT</div>
+    <h1><span class="l" style="animation-delay:.15s">We're losing</span><br><span class="l hl" style="animation-delay:.3s">$15 a minute.</span></h1>
+  </div>
+</section>
+
+<section id="gancho2" class="texto toma">
+  <div class="flash"></div>
+  <div class="burbujas">
+    <div class="burbuja" style="animation-delay:.15s"><div class="quien">Client<span>3:12 PM</span></div><p>Nobody can join the server. Is anyone on this?</p></div>
+    <div class="burbuja" style="animation-delay:2s"><div class="quien">Client<span>3:20 PM</span></div><p>Players are complaining on social media!</p></div>
+  </div>
+</section>
+
+<section id="gancho3" class="texto toma">
+  <div class="flash"></div><div class="sombra" style="transform:scaleY(-1)"></div>
+  <div class="cap" style="bottom:auto; top:80px">
+    <h1 style="font-size:92px"><span class="l" style="animation-delay:.1s">Something in</span><br><span class="l hl" style="animation-delay:.25s">the network broke.</span></h1>
+  </div>
+</section>
+
+<section id="gancho4" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="cap">
+    <h1><span class="l" style="animation-delay:.1s">Find it.</span> <span class="l" style="animation-delay:.45s">Fix it.</span><br><span class="l hl" style="animation-delay:.9s">Explain it.</span></h1>
+  </div>
+</section>
+
+<section id="titulo" class="texto toma">
+  <div class="flash"></div><div class="sombra" style="background:rgba(8,18,60,.62)"></div>
+  <div class="cap" style="bottom:auto; top:210px">
+    <div class="kicker" style="animation-delay:.2s">CRAFTECH NETWORKING WORKSHOP</div>
+    <h1 style="font-size:132px"><span class="l" style="animation-delay:.35s">The Minecraft</span><br><span class="l hl" style="animation-delay:.5s">Network Hackathon</span></h1>
+    <p class="sub" style="animation-delay:1s">Real AWS troubleshooting. As a team. As a game.</p>
+    <div style="margin-top:34px">
+      <span class="chip" style="animation-delay:1.6s">3 hours</span><span class="chip" style="animation-delay:1.8s">Up to 7 teams</span><span class="chip" style="animation-delay:2s">8 network challenges</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Bloques ===== -->
+<section id="escenario" class="fondo">
+  <div class="izq">
+    <div class="kicker">THE SCENARIO</div>
+    <h1><span class="l" style="animation-delay:.15s">A client runs</span> <span class="l" style="animation-delay:.3s">Minecraft servers</span> <span class="l" style="animation-delay:.45s">on <span class="hl">AWS</span></span></h1>
+    <ul>
+      <li style="animation-delay:1.5s">Every team gets its own copy: cluster, network, database, load balancers.</li>
+      <li style="animation-delay:3.5s">Players join from PC and phone.</li>
+      <li style="animation-delay:5.5s">Something breaks… <span class="hl">and the client starts texting.</span></li>
+    </ul>
+  </div>
+  <div class="marco"><img src="../../docs/img/arquitectura-servicio.png" alt=""></div>
+</section>
+
+<section id="aprende" class="fondo">
+  <div class="capitulos"><span class="actual">01 What you learn</span><span>02 Challenges</span><span>03 The kit</span><span>04 Gameplay</span></div>
+  <div class="titulo">
+    <h1><span class="l" style="animation-delay:.15s">Real networking,</span> <span class="l hl" style="animation-delay:.3s">hands on the console</span></h1>
+  </div>
+  <div class="grilla">
+    <div class="tarjeta" style="animation-delay:0.80s"><b>Ports, TCP &amp; UDP</b><span>Why PC works and phone doesn't.</span></div>
+    <div class="tarjeta" style="animation-delay:1.60s"><b>DNS</b><span>A and SRV records, who resolves what.</span></div>
+    <div class="tarjeta" style="animation-delay:2.40s"><b>Firewalls</b><span>Security groups and NACLs.</span></div>
+    <div class="tarjeta" style="animation-delay:3.20s"><b>Routing</b><span>Subnets, NAT, the way out.</span></div>
+    <div class="tarjeta" style="animation-delay:4.00s"><b>HTTP &amp; load balancers</b><span>4xx, 5xx, TLS, NLB and ALB.</span></div>
+    <div class="tarjeta" style="animation-delay:4.80s"><b>Kubernetes &amp; observability</b><span>EKS, kubectl, Grafana, logs.</span></div>
+  </div>
+  <div class="pie" style="animation-delay:8.5s"><span class="capsula">Plus what no course teaches: diagnosing with method, and explaining it to the client.</span></div>
+</section>
+
+<section id="corte1" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="cap">
+    <div class="kicker">NO LECTURES</div>
+    <h1><span class="l" style="animation-delay:.1s">Hands on</span> <span class="l hl" style="animation-delay:.25s">the keyboard.</span></h1>
+  </div>
+</section>
+
+<section id="desafios" class="fondo">
+  <div class="capitulos"><span>01 What you learn</span><span class="actual">02 Challenges</span><span>03 The kit</span><span>04 Gameplay</span></div>
+  <div class="titulo">
+    <h1><span class="l" style="animation-delay:.15s">8 network problems,</span> <span class="l hl" style="animation-delay:.3s">one at a time</span></h1>
+  </div>
+  <div class="grilla">
+    <div class="tarjeta" style="animation-delay:0.70s"><span class="num">#1</span><q>Nobody can get in</q><span class="tema">FIREWALL</span></div>
+    <div class="tarjeta" style="animation-delay:1.60s"><span class="num">#2</span><q>The usual address stopped working</q><span class="tema">DNS</span></div>
+    <div class="tarjeta" style="animation-delay:2.50s"><span class="num">#3</span><q>Can't connect from my phone</q><span class="tema">UDP</span></div>
+    <div class="tarjeta" style="animation-delay:3.40s"><span class="num">#4</span><q>The web map throws a 502</q><span class="tema">HTTP</span></div>
+    <div class="tarjeta" style="animation-delay:4.30s"><span class="num">#5</span><q>Grafana won't open: 404</q><span class="tema">LOAD BALANCER</span></div>
+    <div class="tarjeta" style="animation-delay:5.20s"><span class="num">#6</span><q>Joining fails: database error</q><span class="tema">DATA NETWORK</span></div>
+    <div class="tarjeta" style="animation-delay:6.10s"><span class="num">#7</span><q>The world never finishes loading</q><span class="tema">ROUTING</span></div>
+    <div class="tarjeta" style="animation-delay:7.00s"><span class="num">#8</span><q>Nobody can get in. Again.</q><span class="tema">DNS</span></div>
+  </div>
+  <div class="pie" style="animation-delay:10.5s"><span class="capsula">Random order per team · hints if you get stuck · shortcuts score half</span></div>
+</section>
+
+<section id="corte2" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="cap">
+    <div class="kicker rojo">LIVE SCOREBOARD</div>
+    <h1><span class="l" style="animation-delay:.1s">Every minute down</span><br><span class="l hl" style="animation-delay:.25s">costs money.</span></h1>
+  </div>
+</section>
+
+<section id="elementos" class="fondo">
+  <div class="capitulos"><span>01 What you learn</span><span>02 Challenges</span><span class="actual">03 The kit</span><span>04 Gameplay</span></div>
+  <div class="titulo"><h1><span class="l" style="animation-delay:.15s">Everything</span> <span class="l hl" style="animation-delay:.3s">in the kit</span></h1></div>
+  <div class="lista">
+    <div class="item" style="--d:.4s"><i></i><b>Infrastructure per team</b><span>Terraform: one EKS cluster with its own network, database and load balancers.</span></div>
+    <div class="item" style="--d:5.4s"><i></i><b>Organizer panel</b><span>Teams, access, start and stop. Plants one failure at a time.</span></div>
+    <div class="item" style="--d:10.4s"><i></i><b>Automatic validator</b><span>Tests the service like a real player, every few seconds.</span></div>
+    <div class="item" style="--d:15.4s"><i></i><b>Client channel</b><span>A simulated client who writes based on the symptom.</span></div>
+    <div class="item" style="--d:20.4s"><i></i><b>TV scoreboard</b><span>Live losses, points and achievements for every team.</span></div>
+    <div class="item ultimo" style="--d:25.4s"><i></i><b>Ready-made materials</b><span>Slides, script, roles and an access file per team.</span></div>
+  </div>
+  <div class="marco pantalla">
+    <div class="vista" style="--d:.4s"><img class="contener" src="../../docs/img/arquitectura-equipo-eks.png" alt="" style="object-position:center"></div>
+    <div class="vista" style="--d:5.4s"><img src="/build/recursos/panel.png" alt=""></div>
+    <div class="vista" style="--d:10.4s"><div class="sondas">
+      <div class="t" style="animation-delay:13.2s">16:43:05 · checking creeper</div>
+      <div style="animation-delay:11.2s">java    creeper…:25565        <span class="ok">✓ joins · 38 ms</span></div>
+      <div style="animation-delay:11.7s">bedrock play.creeper…:19132   <span class="mal">✗ no response</span></div>
+      <div style="animation-delay:12.2s">dns     _minecraft._tcp…      <span class="ok">✓</span></div>
+      <div style="animation-delay:12.7s">web     map · grafana         <span class="ok">✓ 200</span></div>
+      <div style="animation-delay:10.7s">login   lobby                 <span class="ok">✓</span></div>
+      <div class="t" style="animation-delay:13.7s">→ client complains: “Can't connect from my phone”</div>
+    </div></div>
+    <div class="vista" style="--d:15.4s"><iframe src="canal-demo-en.html" title="Client channel"></iframe></div>
+    <div class="vista" style="--d:20.4s"><img src="/build/recursos/tablero.png" alt=""></div>
+    <div class="vista ultimo" style="--d:25.4s"><img src="/build/recursos/diapo-juega.png" alt=""></div>
+  </div>
+</section>
+
+<!-- ===== Jugabilidad: tomas a pantalla completa ===== -->
+<section id="paso1" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="capitulos abs"><span>01 What you learn</span><span>02 Challenges</span><span>03 The kit</span><span class="actual">04 Gameplay</span></div>
+  <div class="cap"><div class="numero">STEP 1/5</div>
+    <h1><span class="l" style="animation-delay:.1s">The client</span> <span class="l hl" style="animation-delay:.25s">reports</span></h1>
+    <p class="sub">Only symptoms. Never the cause.</p></div>
+  <div class="puntos5"><span class="ahora"></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+<section id="paso2" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="capitulos abs"><span>01 What you learn</span><span>02 Challenges</span><span>03 The kit</span><span class="actual">04 Gameplay</span></div>
+  <div class="cap"><div class="numero">STEP 2/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Diagnose</span> <span class="l hl" style="animation-delay:.25s">as a team</span></h1>
+    <p class="sub">Whoever knows most guides, and stays off the keyboard.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="ahora"></span><span></span><span></span><span></span></div>
+</section>
+
+<section id="paso3" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="capitulos abs"><span>01 What you learn</span><span>02 Challenges</span><span>03 The kit</span><span class="actual">04 Gameplay</span></div>
+  <div class="cap"><div class="numero">STEP 3/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Fix it.</span> <span class="l hl" style="animation-delay:.25s">It gets verified.</span></h1>
+    <p class="sub">A validator tests the service like a real player.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="hecho"></span><span class="ahora"></span><span></span><span></span></div>
+</section>
+
+<section id="paso4" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="capitulos abs"><span>01 What you learn</span><span>02 Challenges</span><span>03 The kit</span><span class="actual">04 Gameplay</span></div>
+  <div class="cap"><div class="numero">STEP 4/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Explain it</span> <span class="l hl" style="animation-delay:.25s">to the client</span></h1>
+    <p class="sub">What happened and what you did.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span class="ahora"></span><span></span></div>
+</section>
+
+<section id="paso5" class="texto toma">
+  <div class="flash"></div><div class="sombra"></div>
+  <div class="capitulos abs"><span>01 What you learn</span><span>02 Challenges</span><span>03 The kit</span><span class="actual">04 Gameplay</span></div>
+  <div class="cap"><div class="numero">STEP 5/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Next</span> <span class="l hl" style="animation-delay:.25s">problem</span></h1>
+    <p class="sub">Points and achievements stack up. Downtime keeps costing.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span class="ahora"></span></div>
+</section>
+
+<section id="tablero" class="texto">
+  <div class="cartel"><span class="capsula" style="animation: salta .45s var(--salta) 1.9s both">Every fix shows up live on the TV</span></div>
+</section>
+
+<section id="festejo" class="texto toma">
+  <div class="sombra" style="animation-delay:.8s"></div>
+  <div class="cap">
+    <div class="kicker" style="animation-delay:.9s">ACHIEVEMENT UNLOCKED!</div>
+    <h1 style="font-size:112px"><span class="l" style="animation-delay:1.05s">The fastest team</span><br><span class="l hl" style="animation-delay:1.2s">to fix everything wins.</span></h1>
+    <p class="sub" style="animation-delay:1.8s">…then explains it all: what happened and what they did.</p>
+  </div>
+</section>
+
+<section id="cierre" class="fondo">
+  <div class="arte">
+    <svg class="nube" viewBox="0 0 16 6" shape-rendering="crispEdges"><rect x="4" y="0" width="1.02" height="1.02" fill="#ff9900"/><rect x="5" y="0" width="1.02" height="1.02" fill="#ff9900"/><rect x="6" y="0" width="1.02" height="1.02" fill="#ff9900"/><rect x="7" y="0" width="1.02" height="1.02" fill="#ff9900"/><rect x="3" y="1" width="1.02" height="1.02" fill="#ff9900"/><rect x="4" y="1" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="1" width="1.02" height="1.02" fill="#ffffff"/><rect x="6" y="1" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="1" width="1.02" height="1.02" fill="#ffffff"/><rect x="8" y="1" width="1.02" height="1.02" fill="#ff9900"/><rect x="11" y="1" width="1.02" height="1.02" fill="#ff9900"/><rect x="12" y="1" width="1.02" height="1.02" fill="#ff9900"/><rect x="13" y="1" width="1.02" height="1.02" fill="#ff9900"/><rect x="1" y="2" width="1.02" height="1.02" fill="#ff9900"/><rect x="2" y="2" width="1.02" height="1.02" fill="#ff9900"/><rect x="3" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="4" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="6" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="8" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="9" y="2" width="1.02" height="1.02" fill="#ff9900"/><rect x="10" y="2" width="1.02" height="1.02" fill="#ff9900"/><rect x="11" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="12" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="13" y="2" width="1.02" height="1.02" fill="#ffffff"/><rect x="14" y="2" width="1.02" height="1.02" fill="#ff9900"/><rect x="0" y="3" width="1.02" height="1.02" fill="#ff9900"/><rect x="1" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="2" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="3" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="4" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="6" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="8" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="9" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="10" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="11" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="12" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="13" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="14" y="3" width="1.02" height="1.02" fill="#ffffff"/><rect x="15" y="3" width="1.02" height="1.02" fill="#ff9900"/><rect x="0" y="4" width="1.02" height="1.02" fill="#ff9900"/><rect x="1" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="2" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="3" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="4" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="5" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="6" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="7" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="8" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="9" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="10" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="11" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="12" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="13" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="14" y="4" width="1.02" height="1.02" fill="#ffffff"/><rect x="15" y="4" width="1.02" height="1.02" fill="#ff9900"/><rect x="1" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="2" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="3" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="4" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="5" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="6" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="7" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="8" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="9" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="10" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="11" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="12" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="13" y="5" width="1.02" height="1.02" fill="#ff9900"/><rect x="14" y="5" width="1.02" height="1.02" fill="#ff9900"/></svg>
+    <div class="enlace"><i></i><i></i><i></i><i></i></div>
+    <svg class="bloque" viewBox="0 0 200 200"><polygon points="100,20 180,60 100,100 20,60" fill="#62b33c"/><polygon points="113.8,39.0 119.8,42.0 113.8,45.0 107.8,42.0" fill="#4f9a2c"/><polygon points="62.9,44.3 68.9,47.3 62.9,50.3 56.9,47.3" fill="#78c94e"/><polygon points="73.8,79.7 79.8,82.7 73.8,85.7 67.8,82.7" fill="#4f9a2c"/><polygon points="68.3,38.8 74.3,41.8 68.3,44.8 62.3,41.8" fill="#4f9a2c"/><polygon points="75.2,51.7 81.2,54.7 75.2,57.7 69.2,54.7" fill="#4f9a2c"/><polygon points="156.2,58.0 162.2,61.0 156.2,64.0 150.2,61.0" fill="#4f9a2c"/><polygon points="103.8,68.5 109.8,71.5 103.8,74.5 97.8,71.5" fill="#4f9a2c"/><polygon points="114.4,59.0 120.4,62.0 114.4,65.0 108.4,62.0" fill="#4f9a2c"/><polygon points="35.0,56.2 41.0,59.2 35.0,62.2 29.0,59.2" fill="#78c94e"/><polygon points="90.3,58.4 96.3,61.4 90.3,64.4 84.3,61.4" fill="#78c94e"/><polygon points="90.3,69.7 96.3,72.7 90.3,75.7 84.3,72.7" fill="#4f9a2c"/><polygon points="95.4,68.8 101.4,71.8 95.4,74.8 89.4,71.8" fill="#78c94e"/><polygon points="50.8,52.4 56.8,55.4 50.8,58.4 44.8,55.4" fill="#4f9a2c"/><polygon points="109.8,64.6 115.8,67.6 109.8,70.6 103.8,67.6" fill="#78c94e"/><polygon points="124.9,69.7 130.9,72.7 124.9,75.7 118.9,72.7" fill="#78c94e"/><polygon points="109.1,44.4 115.1,47.4 109.1,50.4 103.1,47.4" fill="#4f9a2c"/><polygon points="136.4,57.7 142.4,60.7 136.4,63.7 130.4,60.7" fill="#78c94e"/><polygon points="72.0,76.0 78.0,79.0 72.0,82.0 66.0,79.0" fill="#78c94e"/><polygon points="44.6,70.7 50.6,73.7 44.6,76.7 38.6,73.7" fill="#4f9a2c"/><polygon points="127.8,47.1 133.8,50.1 127.8,53.1 121.8,50.1" fill="#78c94e"/><polygon points="73.0,45.6 79.0,48.6 73.0,51.6 67.0,48.6" fill="#4f9a2c"/><polygon points="170.8,61.6 176.8,64.6 170.8,67.6 164.8,64.6" fill="#78c94e"/><polygon points="99.2,47.6 105.2,50.6 99.2,53.6 93.2,50.6" fill="#78c94e"/><polygon points="109.9,61.4 115.9,64.4 109.9,67.4 103.9,64.4" fill="#4f9a2c"/><polygon points="137.6,76.8 143.6,79.8 137.6,82.8 131.6,79.8" fill="#4f9a2c"/><polygon points="48.7,50.5 54.7,53.5 48.7,56.5 42.7,53.5" fill="#78c94e"/><polygon points="20,60 100,100 100,190 20,150" fill="#8a5a33"/><polygon points="100,100 180,60 180,150 100,190" fill="#6b4426"/><polygon points="20,60 100,100 100,116 20,76" fill="#56a334"/><polygon points="100,100 180,60 180,76 100,116" fill="#448a27"/><polygon points="20,76 30,81 30,89 20,84" fill="#56a334"/><polygon points="110,111 120,106 120,114 110,119" fill="#448a27"/><polygon points="40,86 50,91 50,99 40,94" fill="#56a334"/><polygon points="130,101 140,96 140,104 130,109" fill="#448a27"/><polygon points="60,96 70,101 70,109 60,104" fill="#56a334"/><polygon points="150,91 160,86 160,94 150,99" fill="#448a27"/><polygon points="80,106 90,111 90,119 80,114" fill="#56a334"/><polygon points="170,81 180,76 180,84 170,89" fill="#448a27"/><rect x="122.8" y="132.7" width="7" height="7" fill="#6f4627"/><rect x="175.3" y="104.4" width="7" height="7" fill="#a06c40"/><rect x="24.7" y="132.2" width="7" height="7" fill="#6f4627"/><rect x="51.8" y="155.8" width="7" height="7" fill="#6f4627"/><rect x="135.9" y="137.1" width="7" height="7" fill="#a06c40"/><rect x="89.1" y="131.4" width="7" height="7" fill="#a06c40"/><rect x="74.6" y="131.0" width="7" height="7" fill="#6f4627"/><rect x="34.1" y="100.7" width="7" height="7" fill="#a06c40"/><rect x="86.5" y="123.6" width="7" height="7" fill="#6f4627"/><rect x="133.5" y="126.2" width="7" height="7" fill="#6f4627"/><rect x="155.2" y="125.2" width="7" height="7" fill="#5a3a1f"/><rect x="159.2" y="119.2" width="7" height="7" fill="#5a3a1f"/><rect x="83.8" y="136.4" width="7" height="7" fill="#6f4627"/><rect x="58.5" y="124.3" width="7" height="7" fill="#6f4627"/><rect x="135.3" y="107.8" width="7" height="7" fill="#6f4627"/><rect x="20.0" y="88.2" width="7" height="7" fill="#a06c40"/><rect x="69.1" y="107.3" width="7" height="7" fill="#a06c40"/><rect x="31.9" y="101.0" width="7" height="7" fill="#a06c40"/></svg>
+  </div>
+  <div class="der">
+    <div class="kicker" style="animation-delay:.3s">YOUR TEAM IS NEXT</div>
+    <h1><span class="l" style="animation-delay:.5s">Bring the hackathon</span><br><span class="l" style="animation-delay:.65s">to <span class="hl">your team</span></span></h1>
+    <p class="sub" style="animation-delay:1.2s">Real AWS infrastructure. A Minecraft world to keep online. Three hours to save it.</p>
+    <div class="datos">
+      <span class="chip" style="animation-delay:1.8s">3 hours</span><span class="chip" style="animation-delay:2s">Up to 7 teams</span>
+      <span class="chip" style="animation-delay:2.2s">8 network challenges</span><span class="chip" style="animation-delay:2.4s">≈ US$ 1.10 per team per hour</span>
+    </div>
+  </div>
+  <div class="firma">CRAFTECH · NETWORKING WORKSHOP</div>
+</section>
+
+<script>
+const id = decodeURIComponent(location.hash.slice(1)) || 'gancho1';
+document.getElementById(id).classList.add('activa');
+</script>
+</body>
+</html>

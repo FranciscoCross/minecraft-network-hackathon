@@ -1,0 +1,56 @@
+# Dependencias que descarga tools/setup.sh
+tools/banners/fontsource-*/
+tools/arquitectura/icons/
+# Salidas temporales
+tools/banners/out/
+tools/arquitectura/arch.svg
+tools/arquitectura/arch.png
+__pycache__/
+.DS_Store
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+# Stack local: secretos y configuración generada
+stack/.env
+stack/run/
+stack/externos/*.tmp
+infra/imagenes/paper/archivos/**/*.tmp
+# Compilación del plugin despertador (caché de Maven y salida)
+infra/plugins/despertador/.m2/
+infra/plugins/despertador/target/
+# Operación de la hackatón: planes, registros, caché de Helm, equipos y fallas activas (estado del evento)
+infra/equipo/planes/
+infra/equipo/registros/
+infra/equipo/.helm/
+infra/equipo/.kube/
+infra/equipo/fallas/
+infra/equipos.txt
+# Fallas para probar en local y estado del validador (respuestas y resultados del evento)
+infra/local/fallas.auto.tfvars.json
+infra/validador/estado*.json
+infra/validador/estado*.tmp
+infra/validador/canal.json
+
+# Panel: lo que arma construir.sh y los paquetes de las Lambdas
+infra/panel/build/
+
+# Registros locales de las herramientas (consultas a la nube): no van al repo, al paquete de CodeBuild ni al sitio
+.claude/
+CLAUDE.md
+
+# Binarios de terceros: no se versionan. Los bajan y verifican (sha256) stack/externos/descargar.sh e
+# infra/imagenes/*/archivos/descargar.sh. lobby.zip no tiene licencia de redistribución (stack/externos/LICENCIAS.md).
+stack/externos/lobby.zip
+stack/externos/BSkyBlock.jar
+infra/imagenes/paper/archivos/*.jar
+infra/imagenes/paper/archivos/plugins/*.jar
+infra/imagenes/proxy/archivos/*.jar
+infra/imagenes/proxy/archivos/plugins/*.jar
+infra/imagenes/proxy/archivos/luckperms-libs/*.jar
+# Video: dependencias y salidas
+tools/video/node_modules/
+tools/video/build/

@@ -1,0 +1,8 @@
+# Un equipo por línea: 1 a 20 caracteres, minúsculas, números y guiones. La lista vale en S3 (panel, make equipo-alta);
+# infra/equipos.txt (copia de este archivo) solo se usa si S3 no tiene lista. "<equipo>  # baja": dado de baja.
+staff
+creeper
+enderman
+zombie
+skeleton
+wither

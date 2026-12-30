@@ -1,0 +1,157 @@
+{
+  "_": "Guion del video vertical en inglés (84 s, 1080x1920, 30 fps), con la estructura rearmada del horizontal en inglés: gancho de 8 s con cortes de 2 s, título, qué se aprende, el juego, el canal del cliente, jugabilidad con tomas reales, tablero, festejo y cierre. Las pantallas reales se traducen al capturarlas (textos-en.json). Tiempos pensados para leer a no más de unas 3 palabras por segundo; donde el tramo real es corto, va en cámara lenta (velocidad).",
+  "escenas_html": "escenas-en.html",
+  "textos": "textos-en.json",
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "musica": [
+    [
+      0,
+      10.5,
+      "tension"
+    ],
+    [
+      10.5,
+      12.5,
+      "redoble"
+    ],
+    [
+      12.5,
+      20.5,
+      "festejo"
+    ],
+    [
+      20.5,
+      42.5,
+      "groove"
+    ],
+    [
+      42.5,
+      64.5,
+      "melodia"
+    ],
+    [
+      64.5,
+      68.5,
+      "tension"
+    ],
+    [
+      68.5,
+      70,
+      "redoble"
+    ],
+    [
+      70,
+      80,
+      "festejo"
+    ],
+    [
+      80,
+      84,
+      "final"
+    ]
+  ],
+  "escenas": [
+    {
+      "id": "gancho1",
+      "dur": 3,
+      "video": 32.0,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "gancho2",
+      "dur": 4.5,
+      "video": 43.15,
+      "disposicion": "lleno",
+      "velocidad": 0.4
+    },
+    {
+      "id": "gancho3",
+      "dur": 2.5,
+      "video": 40.4,
+      "disposicion": "lleno"
+    },
+    {
+      "id": "gancho4",
+      "dur": 2.5,
+      "video": 22.25,
+      "disposicion": "lleno",
+      "velocidad": 0.95
+    },
+    {
+      "id": "titulo",
+      "dur": 7.5,
+      "video": 2.3,
+      "disposicion": "lleno",
+      "velocidad": 0.69
+    },
+    {
+      "id": "aprende",
+      "dur": 9,
+      "html": true
+    },
+    {
+      "id": "fallas",
+      "dur": 6,
+      "html": true
+    },
+    {
+      "id": "canal",
+      "dur": 8,
+      "html": true
+    },
+    {
+      "id": "teclado",
+      "dur": 2.5,
+      "video": 36.0,
+      "disposicion": "lleno",
+      "velocidad": 0.74
+    },
+    {
+      "id": "orienta",
+      "dur": 4,
+      "video": 17.15,
+      "disposicion": "lleno",
+      "velocidad": 0.56
+    },
+    {
+      "id": "roles",
+      "dur": 4,
+      "video": 19.75,
+      "disposicion": "lleno",
+      "velocidad": 0.6
+    },
+    {
+      "id": "verifica",
+      "dur": 5.5,
+      "video": 27.85,
+      "disposicion": "lleno",
+      "velocidad": 0.7
+    },
+    {
+      "id": "momento",
+      "dur": 4.5,
+      "video": 24.8,
+      "disposicion": "lleno",
+      "velocidad": 0.66
+    },
+    {
+      "id": "tablero",
+      "dur": 6,
+      "tablero": true
+    },
+    {
+      "id": "festejo",
+      "dur": 6,
+      "video": 53.3,
+      "disposicion": "lleno",
+      "velocidad": 0.45
+    },
+    {
+      "id": "cierre",
+      "dur": 8.5,
+      "html": true
+    }
+  ]
+}

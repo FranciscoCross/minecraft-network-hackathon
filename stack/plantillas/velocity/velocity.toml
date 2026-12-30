@@ -1,0 +1,30 @@
+config-version = "2.9"
+bind = "0.0.0.0:25565"
+motd = "<#09add3>Red Minecraft"
+show-max-players = 100
+online-mode = ${MC_ONLINE_MODE}
+player-info-forwarding-mode = "modern"
+forwarding-secret-file = "forwarding.secret"
+
+[ping-passthrough]
+version = false
+players = false
+description = false
+favicon = false
+modinfo = false
+
+[servers]
+lobby = "${PROXY_LOBBY_HOST}:25565"
+minijuego = "minijuego:25565"
+survival = "survival:25565"
+skyblock = "skyblock:25565"
+try = ["lobby"]
+
+[forced-hosts]
+
+[advanced]
+# Sin límite de entradas por IP: en una oficina todos salen por la misma IP (ver infra/README.md, Rendimiento).
+login-ratelimit = 0
+# Necesario para que los NPCs del lobby manden jugadores a otro servidor.
+bungee-plugin-message-channel = true
+haproxy-protocol = ${PROXY_HAPROXY_PROTOCOL}

@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escenas del video horizontal</title>
+<!-- Escenas del video horizontal (1920x1080) para mostrar la hackatón a otros equipos. Cada una se elige con el hash
+     (escenas-16x9.html#desafios). Las de video real (clase "texto") se capturan transparentes y van encima: el video
+     vertical queda en el recuadro de la derecha (.recuadro, el hueco que deja armar.py) y el texto a la izquierda.
+     capturar.mjs pausa las animaciones y las adelanta cuadro por cuadro: todo lo que se mueve es animación CSS.
+     Las imágenes de /build/recursos/ las genera capturar.mjs (panel, tablero y diapositiva, con datos de ejemplo).
+     Desafíos: solo síntoma y tema, nunca la causa ni la solución. -->
+<style>
+@font-face { font-family: P; font-weight: 600; src: url(../../presentacion/fuentes/poppins-latin-600-normal.woff2); }
+@font-face { font-family: P; font-weight: 700; src: url(../../presentacion/fuentes/poppins-latin-700-normal.woff2); }
+@font-face { font-family: P; font-weight: 800; src: url(../../presentacion/fuentes/poppins-latin-800-normal.woff2); }
+@font-face { font-family: P; font-weight: 900; src: url(../../presentacion/fuentes/poppins-latin-900-normal.woff2); }
+@font-face { font-family: PX; src: url(../../presentacion/fuentes/press-start-2p-latin-400-normal.woff2); }
+:root {
+  --azul: #2e6be6; --rayo: #3a78ef; --azul-hondo: #1f4fd1; --panel: #14204a; --panel-borde: #0b1230; --panel-luz: #2b3d7a;
+  --sombra: rgba(20, 50, 150, .45); --amarillo: #ffd23f; --verde: #86efac; --rojo: #ef4444; --claro: #e3ecff;
+  --salta: cubic-bezier(.2, 1.6, .4, 1); --sube: cubic-bezier(.2, 1.2, .4, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+body { font-family: P, sans-serif; font-weight: 700; color: #fff; }
+section { display: none; position: absolute; inset: 0; overflow: hidden; }
+section.activa { display: block; }
+.abs { position: absolute; }
+
+/* Fondo de los banners: azul con rayos que giran despacio y viñeta */
+.fondo { background: var(--azul); }
+.fondo::before { content: ""; position: absolute; inset: -1200px; z-index: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--rayo) 0deg 5deg, var(--azul) 5deg 10deg);
+  animation: gira 40s linear both; }
+.fondo::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0) 30%, rgba(16,48,150,.6) 100%); }
+.fondo > * { position: absolute; z-index: 1; }
+@keyframes gira { to { transform: rotate(25deg); } }
+
+/* Textos */
+.kicker { display: inline-block; font-family: PX, monospace; font-size: 24px; line-height: 1.5; color: var(--amarillo);
+  background: var(--panel); border: 5px solid var(--panel-borde); box-shadow: inset 0 0 0 3px var(--panel-luz);
+  padding: 10px 18px 8px; animation: salta .45s var(--salta) .05s both; }
+h1 { margin: 20px 0 0; font-weight: 900; font-size: 84px; line-height: 1; text-transform: uppercase;
+  text-shadow: 0 7px 0 var(--sombra), 0 2px 16px rgba(0,0,0,.3); }
+h1 .l { display: inline-block; animation: sube .5s var(--sube) both; }
+.hl { color: var(--amarillo); }
+.sub { margin: 22px 0 0; font-size: 36px; font-weight: 700; line-height: 1.3; color: var(--claro); animation: aparece .5s ease-out .8s both; }
+@keyframes salta { from { transform: scale(0) rotate(-6deg); opacity: 0; } }
+@keyframes sube { from { transform: translateY(60px); opacity: 0; } }
+@keyframes aparece { from { opacity: 0; transform: translateY(18px); } }
+@keyframes entra { from { opacity: 0; } }
+@keyframes sale { to { opacity: 0; } }
+.chip { display: inline-block; margin: 0 12px 14px 0; padding: 12px 24px; border-radius: 999px; background: #fff;
+  color: var(--azul-hondo); font-size: 30px; font-weight: 800; box-shadow: 0 7px 0 var(--sombra); animation: salta .45s var(--salta) both; }
+.marco { background: #fff; border: 7px solid var(--panel-borde); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 0 var(--sombra), 0 26px 50px rgba(0,0,0,.35); }
+
+/* Capítulos: la tira de arriba con los cuatro bloques y el actual resaltado */
+.capitulos { left: 100px; top: 44px; display: flex; gap: 12px; animation: entra .4s ease-out both; }
+.capitulos span { font-family: PX, monospace; font-size: 16px; padding: 9px 14px 7px; border-radius: 6px; color: #e3ecff;
+  background: rgba(11,18,48,.75); border: 2px solid rgba(255,255,255,.18); }
+.capitulos span.actual { color: var(--panel); background: var(--amarillo); border-color: var(--amarillo); }
+
+/* Video real en disposición lateral: degradé a la izquierda para el texto y marco alrededor del recuadro */
+.texto .degrade { position: absolute; inset: 0; animation: entra .4s ease-out both;
+  background: linear-gradient(to right, rgba(8,18,60,.9) 0%, rgba(8,18,60,.82) 50%, rgba(8,18,60,.35) 66%, rgba(8,18,60,0) 74%); }
+.texto .recuadro { position: absolute; left: 1282px; top: 61px; width: 546px; height: 958px; border: 8px solid #fff; border-radius: 6px;
+  box-shadow: 0 0 0 6px var(--panel-borde), 0 24px 60px rgba(0,0,0,.5); }
+.texto .izq { position: absolute; left: 100px; width: 1080px; }
+
+/* ---- Portada (video real) */
+#portada h1 { font-size: 132px; }
+
+/* ---- Escenario */
+#escenario .izq { left: 100px; top: 140px; width: 820px; }
+#escenario ul { margin: 34px 0 0; padding: 0; list-style: none; }
+#escenario li { font-size: 34px; line-height: 1.3; margin-bottom: 22px; padding-left: 46px; position: relative; animation: aparece .5s ease-out both; }
+#escenario li::before { content: ""; position: absolute; left: 0; top: 12px; width: 22px; height: 22px; background: var(--amarillo); box-shadow: 4px 4px 0 var(--panel-borde); }
+#escenario .marco { left: 980px; top: 250px; width: 860px; height: 470px; animation: sube .6s var(--sube) .4s both; }
+#escenario .marco img { position: absolute; left: 0; top: 0; width: 860px; transform-origin: 45% 45%; animation: acerca 7.4s ease-in-out .4s both; }
+@keyframes acerca { to { transform: scale(1.35) translateX(-40px); } }
+
+/* ---- Qué se aprende */
+#aprende .titulo { left: 100px; top: 130px; right: 100px; }
+#aprende .grilla { left: 100px; right: 100px; top: 380px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.tarjeta { background: var(--panel); border: 5px solid var(--panel-borde); box-shadow: inset 0 0 0 3px var(--panel-luz), 0 10px 0 rgba(10,20,70,.35);
+  border-radius: 8px; padding: 26px 30px; animation: salta .45s var(--salta) both; }
+.tarjeta b { display: block; font-size: 38px; font-weight: 900; color: var(--amarillo); line-height: 1.1; }
+.tarjeta span { display: block; margin-top: 10px; font-size: 27px; font-weight: 600; color: var(--claro); line-height: 1.3; }
+#aprende .pie { left: 100px; right: 100px; top: 900px; text-align: center; animation: salta .5s var(--salta) 6.8s both; }
+.capsula { display: inline-block; background: var(--amarillo); color: var(--panel); font-size: 36px; font-weight: 900; padding: 18px 34px;
+  border-radius: 16px; box-shadow: 0 9px 0 rgba(0,0,0,.3); }
+
+/* ---- Desafíos */
+#desafios .titulo { left: 100px; top: 130px; right: 100px; }
+#desafios .grilla { left: 100px; right: 100px; top: 370px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+#desafios .tarjeta { position: relative; padding: 24px 26px 22px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+#desafios .tarjeta .num { position: absolute; right: 18px; top: 16px; font-family: PX, monospace; font-size: 18px; color: rgba(227,236,255,.8); }
+#desafios .tarjeta q { display: block; font-size: 32px; font-weight: 800; line-height: 1.2; color: #fff; quotes: "“" "”"; padding-right: 30px; }
+#desafios .tema { align-self: flex-start; margin-top: 18px; font-family: PX, monospace; font-size: 17px; color: var(--panel);
+  background: var(--verde); padding: 8px 12px 6px; border-radius: 4px; }
+#desafios .pie { left: 100px; right: 100px; top: 905px; text-align: center; animation: salta .5s var(--salta) 8.4s both; }
+#desafios .pie .capsula { font-size: 32px; }
+
+/* ---- Elementos */
+#elementos .titulo { left: 100px; top: 130px; width: 700px; }
+#elementos h1 { font-size: 72px; }
+#elementos .lista { left: 100px; top: 360px; width: 660px; }
+#elementos .item { position: relative; padding: 12px 0 12px 30px; margin-bottom: 8px; opacity: .45;
+  animation: activo 3.2s linear both; animation-delay: var(--d); }
+#elementos .item::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 9px; background: rgba(255,255,255,.35); }
+#elementos .item b { display: block; font-size: 34px; font-weight: 900; line-height: 1.1; }
+#elementos .item span { display: block; font-size: 23px; font-weight: 600; color: var(--claro); line-height: 1.3; max-height: 0; overflow: hidden;
+  animation: abre 3.2s linear both; animation-delay: var(--d); }
+#elementos .item.ultimo, #elementos .item.ultimo span { animation-duration: 99s; }
+@keyframes activo { 0%, 100% { opacity: .45; } 4%, 96% { opacity: 1; } }
+@keyframes abre { 0%, 100% { max-height: 0; } 6%, 94% { max-height: 80px; } }
+#elementos .item i { position: absolute; left: 0; top: 14px; bottom: 14px; width: 9px; background: var(--amarillo); transform-origin: top;
+  animation: barra 3.2s linear both; animation-delay: var(--d); }
+#elementos .item.ultimo i { animation-duration: 99s; }
+@keyframes barra { 0%, 100% { transform: scaleY(0); } 5%, 95% { transform: scaleY(1); } }
+#elementos .pantalla { left: 820px; top: 250px; width: 1000px; height: 563px; background: #0b1230; animation: sube .6s var(--sube) .2s both; }
+#elementos .vista { position: absolute; inset: 0; opacity: 0; animation: vista 3.2s linear both; animation-delay: var(--d); }
+#elementos .vista.ultimo { animation-duration: 99s; }
+@keyframes vista { 0%, 100% { opacity: 0; } 5%, 95% { opacity: 1; } }
+#elementos .vista img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+#elementos .vista img.contener { object-fit: contain; background: #fff; }
+#elementos .vista iframe { position: absolute; left: 0; top: 0; width: 667px; height: 375px; border: 0; transform: scale(1.5); transform-origin: 0 0; }
+#elementos .leyenda { position: absolute; left: 0; right: 0; bottom: -64px; text-align: center; font-family: PX, monospace; font-size: 18px; color: var(--claro); }
+
+/* Validador: líneas de sondas que aparecen de a una */
+.sondas { padding: 34px 40px; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 25px; line-height: 1.7; color: #c7d6ff; background: #0b1230; height: 100%; }
+.sondas div { white-space: nowrap; animation: entra .15s linear both; }
+.sondas .ok { color: var(--verde); } .sondas .mal { color: #fca5a5; } .sondas .t { color: #a9b8e0; }
+
+/* ---- Jugabilidad (video real) */
+.paso .izq { top: 150px; }
+.paso .numero { font-family: PX, monospace; font-size: 30px; color: var(--amarillo); animation: salta .4s var(--salta) both; }
+.paso h1 { font-size: 104px; margin-top: 24px; }
+.paso .sub { font-size: 40px; width: 1000px; animation-delay: .5s; }
+.paso .puntos5 { position: absolute; left: 100px; top: 880px; display: flex; gap: 16px; }
+.paso .puntos5 span { width: 140px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.22); }
+.paso .puntos5 span.hecho { background: var(--amarillo); }
+.paso .puntos5 span.ahora { background: var(--amarillo); animation: carga 4s linear both; transform-origin: left; }
+@keyframes carga { from { transform: scaleX(.05); } }
+
+/* ---- Cierre */
+#cierre .mascota { left: 110px; top: 300px; width: 640px; animation: rebota 1s ease-in-out infinite alternate, salta .6s var(--salta) both; }
+@keyframes rebota { to { translate: 0 -22px; } }
+#cierre .der { left: 840px; top: 170px; width: 1000px; }
+#cierre h1 { font-size: 96px; }
+#cierre .datos { margin-top: 40px; }
+#cierre .firma { left: 0; right: 0; top: 980px; text-align: center; font-family: PX, monospace; font-size: 22px; color: #fff; animation: aparece .5s ease-out 3s both; }
+</style>
+</head>
+<body>
+
+<!-- ===== Video real con texto a la izquierda ===== -->
+<section id="portada" class="texto">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="izq" style="top:250px">
+    <div class="kicker">TALLER DE NETWORKING · CRAFTECH</div>
+    <h1><span class="l" style="animation-delay:.2s">Hackatón</span><br><span class="l hl" style="animation-delay:.35s">Minecraft</span></h1>
+    <p class="sub">Troubleshooting de red en AWS,<br>en equipo y jugando.</p>
+    <div style="margin-top:34px">
+      <span class="chip" style="animation-delay:1.6s">3 horas</span><span class="chip" style="animation-delay:1.8s">Hasta 7 equipos</span><span class="chip" style="animation-delay:2s">8 desafíos de red</span>
+    </div>
+  </div>
+</section>
+
+<section id="paso1" class="texto paso">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="capitulos abs"><span>01 Qué se aprende</span><span>02 Desafíos</span><span>03 Elementos</span><span class="actual">04 Jugabilidad</span></div>
+  <div class="izq"><div class="numero">PASO 1/5</div>
+    <h1><span class="l" style="animation-delay:.1s">El cliente</span><br><span class="l hl" style="animation-delay:.25s">reporta</span></h1>
+    <p class="sub">Una queja en el canal, con lo que ven los jugadores. Nunca la causa.</p></div>
+  <div class="puntos5"><span class="ahora"></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+<section id="paso2" class="texto paso">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="capitulos abs"><span>01 Qué se aprende</span><span>02 Desafíos</span><span>03 Elementos</span><span class="actual">04 Jugabilidad</span></div>
+  <div class="izq"><div class="numero">PASO 2/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Diagnostican</span><br><span class="l hl" style="animation-delay:.25s">en equipo</span></h1>
+    <p class="sub">Consola de AWS, CloudShell, kubectl y Grafana. Quien sabe más orienta y no toca el teclado.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="ahora"></span><span></span><span></span><span></span></div>
+</section>
+
+<section id="paso3" class="texto paso">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="capitulos abs"><span>01 Qué se aprende</span><span>02 Desafíos</span><span>03 Elementos</span><span class="actual">04 Jugabilidad</span></div>
+  <div class="izq"><div class="numero">PASO 3/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Arreglan</span><br><span class="l hl" style="animation-delay:.25s">y se confirma solo</span></h1>
+    <p class="sub">El validador prueba el servicio como un jugador real. El arreglo cuenta cuando lo ve sano.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="hecho"></span><span class="ahora"></span><span></span><span></span></div>
+</section>
+
+<section id="paso4" class="texto paso">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="capitulos abs"><span>01 Qué se aprende</span><span>02 Desafíos</span><span>03 Elementos</span><span class="actual">04 Jugabilidad</span></div>
+  <div class="izq"><div class="numero">PASO 4/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Le explican</span><br><span class="l hl" style="animation-delay:.25s">al cliente</span></h1>
+    <p class="sub">Qué pasó y qué hicieron, en palabras que el cliente entienda.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span class="ahora"></span><span></span></div>
+</section>
+
+<section id="paso5" class="texto paso">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="capitulos abs"><span>01 Qué se aprende</span><span>02 Desafíos</span><span>03 Elementos</span><span class="actual">04 Jugabilidad</span></div>
+  <div class="izq"><div class="numero">PASO 5/5</div>
+    <h1><span class="l" style="animation-delay:.1s">Sigue</span><br><span class="l hl" style="animation-delay:.25s">el próximo</span></h1>
+    <p class="sub">Suman puntos y logros. Mientras siguen caídos, la pérdida sube: US$ 15 por minuto.</p></div>
+  <div class="puntos5"><span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span class="hecho"></span><span class="ahora"></span></div>
+</section>
+
+<section id="festejo" class="texto">
+  <div class="degrade"></div><div class="recuadro"></div>
+  <div class="izq" style="top:200px">
+    <div class="kicker">¡LOGRO DESBLOQUEADO!</div>
+    <h1 style="font-size:100px"><span class="l" style="animation-delay:.2s">Gana quien</span><br><span class="l hl" style="animation-delay:.35s">resuelve todo</span><br><span class="l hl" style="animation-delay:.5s">primero</span></h1>
+    <p class="sub">…y después lo explica todo:<br>qué pasó y qué hicieron.</p>
+  </div>
+</section>
+
+<!-- ===== Escenas completas ===== -->
+<section id="escenario" class="fondo">
+  <div class="izq">
+    <div class="kicker">EL ESCENARIO</div>
+    <h1><span class="l" style="animation-delay:.15s">Un cliente con</span> <span class="l" style="animation-delay:.3s">su red de Minecraft</span> <span class="l" style="animation-delay:.45s">en <span class="hl">AWS</span></span></h1>
+    <ul>
+      <li style="animation-delay:1.6s">Cada equipo recibe su propia copia: clúster, red, base y balanceadores.</li>
+      <li style="animation-delay:2.8s">Los jugadores entran desde la PC y desde el celular.</li>
+      <li style="animation-delay:4s">Algo se rompe… <span class="hl">y el cliente escribe.</span></li>
+    </ul>
+  </div>
+  <div class="marco"><img src="../../docs/img/arquitectura-servicio.png" alt=""></div>
+</section>
+
+<section id="aprende" class="fondo">
+  <div class="capitulos"><span class="actual">01 Qué se aprende</span><span>02 Desafíos</span><span>03 Elementos</span><span>04 Jugabilidad</span></div>
+  <div class="titulo">
+    <h1><span class="l" style="animation-delay:.15s">Redes de verdad,</span> <span class="l hl" style="animation-delay:.3s">con las manos en la consola</span></h1>
+  </div>
+  <div class="grilla">
+    <div class="tarjeta" style="animation-delay:1s"><b>Puertos, TCP y UDP</b><span>Por qué la PC entra y el celular no.</span></div>
+    <div class="tarjeta" style="animation-delay:1.5s"><b>DNS</b><span>Registros A y SRV, y quién resuelve qué.</span></div>
+    <div class="tarjeta" style="animation-delay:2s"><b>Firewalls</b><span>Grupos de seguridad y NACL: dos filtros, dos lugares.</span></div>
+    <div class="tarjeta" style="animation-delay:2.5s"><b>Ruteo</b><span>Subredes, NAT y la salida a internet.</span></div>
+    <div class="tarjeta" style="animation-delay:3s"><b>HTTP y balanceadores</b><span>Códigos 4xx y 5xx, TLS, NLB y ALB.</span></div>
+    <div class="tarjeta" style="animation-delay:3.5s"><b>Kubernetes y observabilidad</b><span>EKS, kubectl, Grafana, métricas y logs.</span></div>
+  </div>
+  <div class="pie"><span class="capsula">Y lo que no trae ningún curso: diagnosticar con método y explicárselo al cliente.</span></div>
+</section>
+
+<section id="desafios" class="fondo">
+  <div class="capitulos"><span>01 Qué se aprende</span><span class="actual">02 Desafíos</span><span>03 Elementos</span><span>04 Jugabilidad</span></div>
+  <div class="titulo">
+    <h1><span class="l" style="animation-delay:.15s">8 problemas de red,</span> <span class="l hl" style="animation-delay:.3s">uno por vez</span></h1>
+  </div>
+  <div class="grilla">
+    <div class="tarjeta" style="animation-delay:.9s"><span class="num">#1</span><q>No entra nadie</q><span class="tema">FIREWALL</span></div>
+    <div class="tarjeta" style="animation-delay:1.6s"><span class="num">#2</span><q>Con la dirección de siempre no entra</q><span class="tema">DNS</span></div>
+    <div class="tarjeta" style="animation-delay:2.3s"><span class="num">#3</span><q>Desde el celular no conecta</q><span class="tema">UDP</span></div>
+    <div class="tarjeta" style="animation-delay:3s"><span class="num">#4</span><q>El mapa web da error 502</q><span class="tema">HTTP</span></div>
+    <div class="tarjeta" style="animation-delay:3.7s"><span class="num">#5</span><q>Grafana no abre: 404</q><span class="tema">BALANCEADOR</span></div>
+    <div class="tarjeta" style="animation-delay:4.4s"><span class="num">#6</span><q>Al entrar: error de base de datos</q><span class="tema">RED DE DATOS</span></div>
+    <div class="tarjeta" style="animation-delay:5.1s"><span class="num">#7</span><q>El mundo no termina de levantar</q><span class="tema">RUTEO</span></div>
+    <div class="tarjeta" style="animation-delay:5.8s"><span class="num">#8</span><q>Otra vez no entra nadie</q><span class="tema">DNS</span></div>
+  </div>
+  <div class="pie"><span class="capsula">Orden sorteado por equipo · pistas si se traban · un atajo vale la mitad</span></div>
+</section>
+
+<section id="elementos" class="fondo">
+  <div class="capitulos"><span>01 Qué se aprende</span><span>02 Desafíos</span><span class="actual">03 Elementos</span><span>04 Jugabilidad</span></div>
+  <div class="titulo"><h1><span class="l" style="animation-delay:.15s">Todo lo que</span> <span class="l hl" style="animation-delay:.3s">trae el kit</span></h1></div>
+  <div class="lista">
+    <div class="item" style="--d:.4s"><i></i><b>Infraestructura por equipo</b><span>Terraform: un clúster EKS con su red, base y balanceadores. Unos 25 minutos en levantar.</span></div>
+    <div class="item" style="--d:3.6s"><i></i><b>Panel de la organización</b><span>Equipos, accesos, comenzar y detener. Siembra una falla por vez.</span></div>
+    <div class="item" style="--d:6.8s"><i></i><b>Validador automático</b><span>Prueba el servicio cada 13 s como un jugador real.</span></div>
+    <div class="item" style="--d:10s"><i></i><b>Canal del cliente</b><span>Un cliente simulado que escribe según el síntoma.</span></div>
+    <div class="item" style="--d:13.2s"><i></i><b>Tablero para la TV</b><span>Pérdida en vivo, puntos y logros de cada equipo.</span></div>
+    <div class="item ultimo" style="--d:16.4s"><i></i><b>Material listo</b><span>Presentación, guion, roles y un archivo de acceso por equipo.</span></div>
+  </div>
+  <div class="marco pantalla">
+    <div class="vista" style="--d:.4s"><img class="contener" src="../../docs/img/arquitectura-equipo-eks.png" alt="" style="object-position:center"></div>
+    <div class="vista" style="--d:3.6s"><img src="/build/recursos/panel.png" alt=""></div>
+    <div class="vista" style="--d:6.8s"><div class="sondas">
+      <div class="t" style="animation-delay:7.2s">16:43:05 · chequeo de creeper</div>
+      <div style="animation-delay:7.6s">java    creeper…:25565        <span class="ok">✓ entra · 38 ms</span></div>
+      <div style="animation-delay:8s">bedrock play.creeper…:19132   <span class="mal">✗ sin respuesta</span></div>
+      <div style="animation-delay:8.4s">dns     _minecraft._tcp…      <span class="ok">✓</span></div>
+      <div style="animation-delay:8.8s">web     mapa · grafana        <span class="ok">✓ 200</span></div>
+      <div style="animation-delay:9.2s">login   lobby                 <span class="ok">✓</span></div>
+      <div class="t" style="animation-delay:9.6s">→ el cliente se queja: “Desde el celular no conecta”</div>
+    </div></div>
+    <div class="vista" style="--d:10s"><iframe src="canal-demo.html" title="Canal del cliente"></iframe></div>
+    <div class="vista" style="--d:13.2s"><img src="/build/recursos/tablero.png" alt=""></div>
+    <div class="vista ultimo" style="--d:16.4s"><img src="/build/recursos/diapo-juega.png" alt=""></div>
+  </div>
+</section>
+
+<section id="cierre" class="fondo">
+  <img class="mascota" src="../../assets/logo/mascota-sticker.png" alt="">
+  <div class="der">
+    <div class="kicker" style="animation-delay:.3s">LISTA PARA OTROS EQUIPOS</div>
+    <h1><span class="l" style="animation-delay:.5s">¿La jugamos</span><br><span class="l" style="animation-delay:.65s">con <span class="hl">tu equipo</span>?</span></h1>
+    <div class="datos">
+      <span class="chip" style="animation-delay:1.4s">3 horas</span><span class="chip" style="animation-delay:1.6s">Hasta 7 equipos</span>
+      <span class="chip" style="animation-delay:1.8s">8 desafíos de red</span><span class="chip" style="animation-delay:2s">≈ US$ 1,1 por hora por equipo</span>
+    </div>
+  </div>
+  <div class="firma">CRAFTECH · TALLER DE NETWORKING · CRAFTECH.IO</div>
+</section>
+
+<script>
+const id = decodeURIComponent(location.hash.slice(1)) || 'portada';
+document.getElementById(id).classList.add('activa');
+</script>
+</body>
+</html>

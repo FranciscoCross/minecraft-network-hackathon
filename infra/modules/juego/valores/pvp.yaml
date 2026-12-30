@@ -1,0 +1,122 @@
+motd: PvP
+# Mensaje al entrar (más los comandos de la red, que agrega el módulo). Ver valores/README.md.
+bienvenida:
+  - "Elige un kit en la sala y haz clic: te lleva a la arena."
+  - "Al morir vuelves a la sala sin nada. En la sala nadie puede lastimarte."
+plugins:
+  # NPCs de la sala de kits (dan el kit y mandan a la arena con comandos de consola).
+  - https://cdn.modrinth.com/data/EeyAn23L/versions/LigxTtVw/FancyNpcs-2.12.1.jar
+env:
+  # Rendimiento (ver infra/README.md, Rendimiento): sin monstruos, alcanza con simular 4 chunks; ver el
+  # terreno hasta 6 achica lo que se manda al entrar (225 chunks por jugador contra 625 con 10).
+  VIEW_DISTANCE: "6"
+  SIMULATION_DISTANCE: "4"
+  MAX_PLAYERS: "100" # por defecto 20
+  # Mundo vacío: solo existe lo que construyen los comandos de abajo; caerse al vacío es morir.
+  LEVEL_TYPE: flat
+  GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
+  MODE: adventure
+  FORCE_GAMEMODE: "true"
+  # easy y no peaceful: con hambre la vida no se regenera sola en segundos.
+  DIFFICULTY: easy
+  PVP: "true"
+  SPAWN_MONSTERS: "false"
+  SPAWN_ANIMALS: "false"
+  SPAWN_NPCS: "false"
+  # Un bloque de comandos da resistencia en la sala de kits: ahí nadie puede lastimar a nadie.
+  ENABLE_COMMAND_BLOCK: "true"
+  # Sala de kits en 0 100 0 y arena en 100 100 0 (piso en y 99). Cada NPC de la sala limpia el
+  # inventario, da su kit y deja al jugador en un punto al azar de la arena. Al morir se vuelve a la
+  # sala sin nada (keep_inventory en false: lo que llevaba queda en la arena).
+  RCON_CMDS_STARTUP: |
+    forceload add -8 -8 8 8
+    forceload add 80 -20 120 20
+    fill -8 99 -8 8 99 8 gold_block
+    fill -7 99 -7 7 99 7 smooth_quartz
+    fill -8 100 -8 8 102 -8 barrier
+    fill -8 100 8 8 102 8 barrier
+    fill -8 100 -8 -8 102 8 barrier
+    fill 8 100 -8 8 102 8 barrier
+    setblock 0 97 0 repeating_command_block{auto:1b,Command:"effect give @a[x=-8,y=99,z=-8,dx=16,dy=6,dz=16] resistance 2 4 true"}
+    fill 82 99 -18 118 99 18 stone_bricks
+    fill 88 99 -12 112 99 12 polished_andesite
+    fill 97 99 -3 103 99 3 chiseled_stone_bricks
+    fill 81 99 -19 119 104 -19 stone_bricks
+    fill 81 99 19 119 104 19 stone_bricks
+    fill 81 99 -19 81 104 19 stone_bricks
+    fill 119 99 -19 119 104 19 stone_bricks
+    fill 81 105 -19 119 108 -19 barrier
+    fill 81 105 19 119 108 19 barrier
+    fill 81 105 -19 81 108 19 barrier
+    fill 119 105 -19 119 108 19 barrier
+    fill 91 100 -10 93 101 -8 mossy_stone_bricks
+    fill 107 100 -10 109 101 -8 mossy_stone_bricks
+    fill 91 100 8 93 101 10 mossy_stone_bricks
+    fill 107 100 8 109 101 10 mossy_stone_bricks
+    fill 99 100 -7 101 100 -7 mossy_stone_brick_wall
+    fill 99 100 7 101 100 7 mossy_stone_brick_wall
+    setworldspawn 0 100 0
+    gamerule respawn_radius 0
+    gamerule keep_inventory false
+    gamerule immediate_respawn true
+    gamerule advance_time false
+    gamerule advance_weather false
+    time set 6000
+    weather clear
+    scoreboard objectives add bajas playerKillCount {text:"Bajas",color:"red",bold:true}
+    scoreboard objectives setdisplay sidebar bajas
+    kill @e[type=text_display,tag=sala]
+    summon text_display 0.5 103.2 0.5 {text:{text:"ARENA PVP",color:"red",bold:true},billboard:"center",Tags:["sala"],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2f,2f,2f]}}
+    summon text_display 0.5 102.4 0.5 {text:{text:"Elige un kit y haz clic para entrar a la arena",color:"gray"},billboard:"center",Tags:["sala"]}
+# NPCs (FancyNpcs): en = x, y, z (centro del bloque) y hacia dónde mira (0 sur, 90 oeste, 180 norte, -90 este).
+# Cada acción es "tipo valor"; en console_command, {player} es quien hizo clic. Ver valores/README.md.
+npcs:
+  guerrero:
+    texto: "<red><b>GUERRERO</b><newline><gray>Espada, escudo, armadura de hierro"
+    en: [0.5, 100, -4.5, 0]
+    brillo: red
+    acciones:
+      - "console_command clear {player}"
+      - "console_command item replace entity {player} armor.head with iron_helmet"
+      - "console_command item replace entity {player} armor.chest with iron_chestplate"
+      - "console_command item replace entity {player} armor.legs with iron_leggings"
+      - "console_command item replace entity {player} armor.feet with iron_boots"
+      - "console_command item replace entity {player} weapon.offhand with shield"
+      - "console_command give {player} iron_sword"
+      - "console_command give {player} cooked_beef 16"
+      - "console_command give {player} golden_apple 2"
+      - "console_command spreadplayers 100 0 3 15 false {player}"
+  arquero:
+    texto: "<green><b>ARQUERO</b><newline><gray>Arco, flechas, armadura de cota de malla"
+    en: [5.5, 100, 0.5, 90]
+    brillo: green
+    acciones:
+      - "console_command clear {player}"
+      - "console_command item replace entity {player} armor.head with chainmail_helmet"
+      - "console_command item replace entity {player} armor.chest with chainmail_chestplate"
+      - "console_command item replace entity {player} armor.legs with chainmail_leggings"
+      - "console_command item replace entity {player} armor.feet with chainmail_boots"
+      - "console_command give {player} bow"
+      - "console_command give {player} stone_sword"
+      - "console_command give {player} arrow 48"
+      - "console_command give {player} cooked_beef 16"
+      - "console_command spreadplayers 100 0 3 15 false {player}"
+  tanque:
+    texto: "<aqua><b>TANQUE</b><newline><gray>Hacha, escudo, armadura de diamante"
+    en: [-4.5, 100, 0.5, -90]
+    brillo: aqua
+    acciones:
+      - "console_command clear {player}"
+      - "console_command item replace entity {player} armor.head with diamond_helmet"
+      - "console_command item replace entity {player} armor.chest with diamond_chestplate"
+      - "console_command item replace entity {player} armor.legs with iron_leggings"
+      - "console_command item replace entity {player} armor.feet with iron_boots"
+      - "console_command item replace entity {player} weapon.offhand with shield"
+      - "console_command give {player} iron_axe"
+      - "console_command give {player} cooked_beef 16"
+      - "console_command spreadplayers 100 0 3 15 false {player}"
+  volver:
+    texto: "<white><b>VOLVER AL LOBBY</b>"
+    en: [0.5, 100, 5.5, 180]
+    acciones:
+      - "send_to_server lobby"

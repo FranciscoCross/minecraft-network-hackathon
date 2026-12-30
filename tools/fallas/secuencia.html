@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- El ciclo de una falla en la secuencia del juego (docs/img/secuencia-fallas.png). Se renderiza con Chrome headless:
+     ver tools/README.md. Sale de infra/validador/secuencia.py, validador.py y cliente.py (docs/03-fallas-hackaton.md,
+     "Sembrado secuencial"). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Secuencia de fallas</title>
+<style>
+  :root { --texto: #111; --suave: #555; --borde: #c9c6bc; --flecha: #b8b5ab; --acento: #2f7ad8; --plata: #c0392b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: "Helvetica Neue", Arial, sans-serif; color: var(--texto); }
+  #c { position: relative; width: 1344px; height: 560px; background: #fff; }
+  h1 { position: absolute; left: 44px; top: 26px; margin: 0; font-size: 26px; font-weight: 700; }
+  .sub { position: absolute; left: 44px; top: 66px; font-size: 18px; color: var(--suave); }
+  .caja { position: absolute; width: 280px; height: 118px; border: 2px solid var(--borde); border-radius: 12px;
+          padding: 12px 18px; background: #fff; }
+  .caja.acento { border-color: var(--acento); }
+  .caja b { display: block; font-size: 19px; }
+  .caja span { display: block; margin-top: 6px; font-size: 16px; color: #444; line-height: 1.3; }
+  .caja .plata { color: var(--plata); font-weight: 600; }
+  .nota { position: absolute; font-size: 16px; color: var(--suave); }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="c">
+  <h1>Una falla por vez: cada falla resuelta siembra la siguiente</h1>
+  <div class="sub">"Comenzar el juego" sortea el orden de cada equipo (8 fallas) y siembra la primera</div>
+
+  <div class="caja" style="left:44px; top:120px"><b>1 · Se siembra</b><span>CodeBuild aplica la falla: de 40 s a 3 min. El servicio todavía anda.</span></div>
+  <div class="caja" style="left:364px; top:120px"><b>2 · Rota</b><span>La queja espera a que el equipo responda la explicación anterior.</span></div>
+  <div class="caja acento" style="left:684px; top:120px"><b>3 · Sale la queja</b><span>En el ciclo siguiente a la respuesta. <span class="plata">Desde aquí corre la plata.</span></span></div>
+  <div class="caja" style="left:1004px; top:120px"><b>4 · Arreglan</b><span>El validador chequea cada unos 15 s. La plata corre hasta que la ve sana.</span></div>
+  <div class="caja acento" style="left:1004px; top:320px"><b>5 · Resuelta</b><span>El primer chequeo que la ve sana: puntos. <span class="plata">La plata se frena.</span></span></div>
+  <div class="caja acento" style="left:524px; top:320px; width:400px"><b>6 · Cierre y la siguiente</b><span>En el mismo chequeo: el cliente agradece y pide la explicación, y se siembra la siguiente falla.</span></div>
+
+  <div class="nota" style="left:96px; top:300px; width:400px">Si se vuelve a romper, es una regresión: no suma hasta que la arreglen de nuevo.<br><br>
+    Mientras siga rota, el cliente insiste a los 10 y a los 15 minutos de la queja.</div>
+
+  <svg width="1344" height="560" viewBox="0 0 1344 560">
+    <defs>
+      <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#b8b5ab"/>
+      </marker>
+    </defs>
+    <g stroke="#b8b5ab" stroke-width="2" fill="none" marker-end="url(#punta)">
+      <path d="M324,179 L362,179"/>                 <!-- 1 → 2 -->
+      <path d="M644,179 L682,179"/>                 <!-- 2 → 3 -->
+      <path d="M964,179 L1002,179"/>                <!-- 3 → 4 -->
+      <path d="M1144,238 L1144,318"/>               <!-- 4 → 5 -->
+      <path d="M1004,379 L926,379"/>                <!-- 5 → 6 -->
+      <path d="M724,438 L724,500 L64,500 L64,240"/> <!-- 6 → 1: la siguiente falla -->
+    </g>
+    <text x="460" y="524" font-size="16" fill="#555" text-anchor="middle">la siguiente falla</text>
+  </svg>
+</div>
+</body>
+</html>

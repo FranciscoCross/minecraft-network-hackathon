@@ -1,0 +1,3 @@
+velocity-hub (stellarcielo/velocity-hub) se publica en Modrinth con licencia MIT:
+https://modrinth.com/plugin/velocity-hub-command (consultado el 14/10/2026).
+Su repositorio (https://github.com/stellarcielo/velocity-hub) no trae un archivo de licencia.

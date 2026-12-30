@@ -1,0 +1,17 @@
+# TAB (proxy): prefijo de cada grupo de LuckPerms (los grupos se crean en valores/lobby.yaml) en la lista de
+# jugadores (tab) y sobre la cabeza (tag). tabsuffix: el servidor de cada jugador al lado de su nombre en la
+# lista, que tiene a toda la red (global-playerlist en config.yml; las réplicas del proxy se pasan los
+# jugadores por Redis). Va en cada grupo para no depender de que TAB complete lo que falta con _DEFAULT_.
+admin:
+  tabprefix: "&c&lADMIN &r&c"
+  tagprefix: "&c&lADMIN &r&c"
+  tabsuffix: " &8[%server%]"
+moderador:
+  tabprefix: "&9&lMOD &r&9"
+  tagprefix: "&9&lMOD &r&9"
+  tabsuffix: " &8[%server%]"
+_DEFAULT_:
+  tabprefix: "&7"
+  tagprefix: "&f"
+  customtabname: "%player%"
+  tabsuffix: " &8[%server%]"

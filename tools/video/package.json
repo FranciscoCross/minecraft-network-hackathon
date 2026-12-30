@@ -1,0 +1,7 @@
+{
+  "name": "video-hackaton",
+  "private": true,
+  "type": "module",
+  "description": "Generador del video promocional de la hackatón (ver README.md)",
+  "dependencies": { "playwright": "1.65.2" }
+}
