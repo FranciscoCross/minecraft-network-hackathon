@@ -149,6 +149,10 @@ Verificar los precios vigentes antes de presupuestar: [EKS](https://aws.amazon.c
 | [`trofeo/`](trofeo/) | Diseños del trofeo para impresión 3D (OpenSCAD) |
 | [`assets/logo/`](assets/logo/) | Mascota de Craftech |
 
+## Autores
+
+Diseñada y construida por Francisco De la Cruz y Agustina Wortley, en [Craftech](https://craftech.io).
+
 ## Licencia
 
 El código está bajo la licencia [MIT](LICENSE). Los componentes de terceros conservan su licencia (ver los
