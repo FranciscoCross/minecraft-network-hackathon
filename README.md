@@ -1,172 +1,176 @@
-# Hackatón Minecraft · troubleshooting de red en AWS
+# Minecraft Network Hackathon · network troubleshooting on AWS
 
-Kit completo de una hackatón de troubleshooting de red creada por [Craftech](https://craftech.io) para su taller
-interno de networking. El escenario es un cliente ficticio que opera una red de servidores de Minecraft en AWS. Cada
-equipo recibe una copia reducida de esa infraestructura con fallas sembradas de a una, y cada error descubierto es un
-logro. Minecraft es el decorado: las fallas son de **red** (DNS, puertos, firewall, ruteo, UDP, balanceadores).
+A complete kit for a network troubleshooting hackathon, created by [Craftech](https://craftech.io) for its internal
+networking workshop. The scenario is a fictional customer that runs a network of Minecraft servers on AWS. Each team
+gets a scaled-down copy of that infrastructure with failures planted one at a time, and every problem they find is an
+achievement. Minecraft is the set: the failures are all about **networking** (DNS, ports, firewalls, routing, UDP,
+load balancers).
 
-[![Video de la hackatón (2 min, en inglés)](https://img.youtube.com/vi/4azsFanH5gA/maxresdefault.jpg)](https://youtu.be/4azsFanH5gA)
+[![Hackathon video (2 min)](https://img.youtube.com/vi/4azsFanH5gA/maxresdefault.jpg)](https://youtu.be/4azsFanH5gA)
 
-🎬 **[Video de 2 minutos (en inglés)](https://youtu.be/4azsFanH5gA)**
+🎬 **[Watch the 2-minute video](https://youtu.be/4azsFanH5gA)**
 
-<!-- ARTICULO: enlace al artículo -->
+<!-- ARTICLE: link to the article -->
 
-> **Spoilers.** El repositorio incluye las fallas y sus soluciones
-> ([`docs/03-fallas-hackaton.md`](docs/03-fallas-hackaton.md), las pistas de
-> [`docs/07-guion-evento.md`](docs/07-guion-evento.md) y el código que siembra las fallas). Si vas a jugar, no lo leas.
+> **Spoilers.** This repository includes the failures and their solutions
+> ([`docs/03-fallas-hackaton.md`](docs/03-fallas-hackaton.md), the hints in
+> [`docs/07-guion-evento.md`](docs/07-guion-evento.md) and the code that plants the failures). If you're going to play,
+> don't read them.
 
-## Para quién
+> **Language.** This README is in English. The rest of the documentation, the code comments and the in-game texts
+> are in Spanish.
 
-- **Organizadores** que quieran montar la hackatón para su equipo: hace falta una cuenta de AWS aislada, un subdominio
-  propio y alguien que sepa operar Terraform y Kubernetes.
-- **Participantes** con poca o ninguna experiencia en redes. No hace falta saber Minecraft: se juega con Java o
-  Bedrock, sin cuenta (`online-mode` apagado).
+## Who it's for
 
-La primera edición fue un evento presencial de 3 horas con 5 equipos.
+- **Organizers** who want to run the hackathon for their team. You need an isolated AWS account, your own subdomain
+  and someone comfortable operating Terraform and Kubernetes.
+- **Participants** with little or no networking experience. No Minecraft knowledge needed: players join with Java or
+  Bedrock Edition, without an account (`online-mode` off).
 
-## Qué se aprende
+The first edition was a 3-hour, in-person event with 4 teams (rehearsed with 5).
 
-El taller cubre TCP/IP, DNS, HTTP, puertos y ping/telnet, y después se repasa con filminas
-([`presentacion/`](presentacion/)). Cada falla da lugar al menos a uno de esos temas: resolución DNS y registros SRV,
-security groups, NACL sin estado y el orden de sus reglas, TCP contra UDP, tablas de rutas y NAT, puertos de destino
-de un balanceador, reglas por nombre de un ALB, y cómo diagnosticar con `dig`, `nc`, `curl`, `kubectl`, Flow Logs y
-Grafana.
+## What you learn
 
-Reglas de diseño del juego:
+The workshop covers TCP/IP, DNS, HTTP, ports and ping/telnet, and wraps up with slides
+([`presentacion/`](presentacion/)). Every failure leads to at least one of those topics: DNS resolution and SRV
+records, security groups, stateless NACLs and rule order, TCP versus UDP, route tables and NAT, load balancer target
+ports, host-based ALB rules, and how to troubleshoot with `dig`, `nc`, `curl`, `kubectl`, VPC Flow Logs and Grafana.
 
-- Ningún concepto se explica antes de haberlo probado: comando, duda y recién después el nombre.
-- Quien tiene más experiencia no toca el teclado: orienta a otra persona (roles rotativos).
-- Gana quien mejor explica el diagnóstico, incluido el mensaje al cliente; los puntos y el tiempo desempatan.
+Game design rules:
 
-## Cómo se juega
+- No concept is explained before it's been tried: command first, then the question, and only then the name.
+- Whoever has the most experience stays off the keyboard and guides someone else (roles rotate).
+- The fastest team to fix everything wins, and then has to explain it all, including the message to the customer.
 
-- Una falla por vez por equipo: 8 fallas, en un orden sorteado por equipo. La siguiente se siembra cuando se resuelve
-  la anterior y el equipo respondió la explicación al cliente.
-- El **validador** revisa la causa de cada falla cada unos 15 segundos, da los puntos y siembra la siguiente. Un arreglo
-  cuenta en cuanto el validador lo ve funcionando; un atajo vale la mitad.
-- El **canal del cliente** (`cliente.html` de cada equipo): un cliente simulado escribe según el síntoma que ven sus
-  sondas, y los equipos le responden ahí para el jurado. El enlace lleva una firma por equipo.
-- El **tablero** para el proyector muestra el costo acumulado de la caída de cada equipo (US$ 15 por minuto), los puntos
-  y una barra de vida.
+## How it's played
 
-El guion del día (roles, horarios, pistas y qué hacer si algo sale mal) está en
+- One failure at a time per team: 8 failures, in a random order per team. The next one is planted once the previous
+  one is fixed and the team has sent the customer its explanation.
+- The **validator** checks the cause of each failure about every 15 seconds, awards points and plants the next one. A
+  fix counts as soon as the validator sees it working. A shortcut has to hold for a minute and scores half.
+- The **customer channel** (`cliente.html` for each team): a simulated customer writes based on the symptoms its
+  probes see, and teams reply there for the jury. Each team's link is signed.
+- The **scoreboard** for the projector shows how much each team's outage has cost so far (US$ 15 per minute), points
+  and a health bar.
+
+The run sheet for the day (roles, schedule, hints and what to do if something goes wrong) is in
 [`docs/07-guion-evento.md`](docs/07-guion-evento.md).
 
-## Arquitectura
+## Architecture
 
-Cada equipo tiene su propio servicio completo: un clúster **EKS Auto Mode** por equipo, en su propia VPC, todos en la
-misma cuenta. Cómo llega el jugador y qué componentes hay:
+Each team has its own complete service: one **EKS Auto Mode** cluster per team, in its own VPC, all in the same
+account. How a player gets in and what the components are:
 
-![Arquitectura del servicio de cada equipo](docs/img/arquitectura-servicio.png)
+![Each team's service architecture](docs/img/arquitectura-servicio.png)
 
-Lo que despliega [`infra/`](infra/) para cada equipo, con la red, las zonas y los nodos:
+What [`infra/`](infra/) deploys for each team, with the network, Availability Zones and nodes:
 
-![Infraestructura de cada equipo en AWS](docs/img/arquitectura-equipo-eks.png)
+![Each team's infrastructure on AWS](docs/img/arquitectura-equipo-eks.png)
 
-Resumen de cada equipo (detalle en [`infra/README.md`](infra/README.md)):
+Summary per team (details in [`infra/README.md`](infra/README.md)):
 
-| Componente | Función |
+| Component | Role |
 | --- | --- |
-| Route 53 | Una zona para toda la hackatón y, por equipo, `play.<equipo>` (NLB), `mapa.<equipo>` (ALB) y el SRV `_minecraft._tcp.<equipo>` |
-| VPC `10.60.0.0/16` | Dos zonas; subredes públicas (NAT y balanceadores), privadas (nodos y pods, con NACL propia), intra (plano de control) y de datos (sin internet). Flow Logs a CloudWatch |
-| NLB | Entrada del juego: TCP 25565 (Java) y UDP 19132 (Bedrock), directo a las IP de los pods del proxy |
-| ALB | Mapa web (BlueMap), Grafana y Plan, con una regla por nombre y HTTPS con certificado de ACM |
-| EKS Auto Mode 1.36 | AWS opera los nodos, la red de los pods, CoreDNS, el driver de EBS y el registro en los balanceadores |
-| Proxy Velocity ×2 + Geyser | Punto de entrada de los jugadores; Geyser traduce Bedrock a Java |
-| Servidores Paper | Lobby (×2), minijuego, PvP, survival y skyblock, cada uno en su nodo; los mundos vacíos se duermen |
-| RDS for MariaDB y ElastiCache Serverless for Valkey | Permisos (LuckPerms), estadísticas (Plan) y estado compartido entre las réplicas del proxy, solo por TLS |
-| Prometheus, Grafana, Loki, Alertmanager | Monitoreo del equipo ([`docs/02-monitoreo.md`](docs/02-monitoreo.md)) |
-| IAM | Un usuario de consola por equipo (`mc-<equipo>-equipo`), sin claves de acceso: ve la red de toda la cuenta y solo cambia lo etiquetado con su equipo. Trabajan desde CloudShell |
+| Route 53 | One zone for the whole hackathon and, per team, `play.<team>` (NLB), `mapa.<team>` (ALB) and the SRV record `_minecraft._tcp.<team>` |
+| VPC `10.60.0.0/16` | Two AZs; public subnets (NAT and load balancers), private subnets (nodes and pods, with their own NACL), intra subnets (control plane) and data subnets (no internet). Flow Logs to CloudWatch |
+| NLB | Game entry point: TCP 25565 (Java) and UDP 19132 (Bedrock), straight to the proxy pod IPs |
+| ALB | Web map (BlueMap), Grafana and Plan, with host-based rules and HTTPS with an ACM certificate |
+| EKS Auto Mode 1.36 | AWS runs the nodes, pod networking, CoreDNS, the EBS driver and load balancer registration |
+| Velocity proxy ×2 + Geyser | Players' entry point; Geyser translates Bedrock to Java |
+| Paper servers | Lobby (×2), minigame, PvP, survival and skyblock, each on its own node; empty worlds go to sleep |
+| RDS for MariaDB and ElastiCache Serverless for Valkey | Permissions (LuckPerms), stats (Plan) and state shared between proxy replicas, TLS only |
+| Prometheus, Grafana, Loki, Alertmanager | Per-team monitoring ([`docs/02-monitoreo.md`](docs/02-monitoreo.md)) |
+| IAM | One console user per team (`mc-<team>-equipo`), with no access keys: it can see the whole account's network but can only change resources tagged with its team. Teams work from CloudShell |
 
-La arquitectura de referencia del cliente ficticio (la versión grande, con 3 zonas y Agones) es el escenario de diseño
-de [`docs/01-infraestructura.md`](docs/01-infraestructura.md).
+The fictional customer's reference architecture (the full-size version, with 3 AZs and Agones) is the design scenario
+in [`docs/01-infraestructura.md`](docs/01-infraestructura.md).
 
-## Cómo montarlo
+## How to set it up
 
-Todo se opera desde [`infra/`](infra/) con `make`. Hay una sola carpeta de equipo (`infra/equipo/`): cada equipo es un
-workspace de Terraform de esa carpeta.
+Everything is run from [`infra/`](infra/) with `make`. There is a single team folder (`infra/equipo/`): each team is a
+Terraform workspace of that folder.
 
-Antes de empezar, completar con los datos propios:
+Before you start, fill in your own values:
 
-| Archivo | Qué poner |
+| File | What to put |
 | --- | --- |
-| `infra/cuenta-aws` | El ID de la cuenta de AWS de la hackatón (reemplaza `<ID_CUENTA_AWS>`). Los scripts y Terraform se niegan a operar en otra cuenta |
-| `infra/compartido/hackaton.auto.tfvars` | El subdominio propio (reemplaza `minecraft.example.com`), delegado desde el DNS del dominio padre |
-| `infra/ip-organizacion` | La IP pública de la organización (reemplaza `203.0.113.10`, una dirección de documentación) |
-| `infra/compartido/terraform.tfvars` | Presupuesto, correos de alertas y ARN de los organizadores (copiar de `terraform.tfvars.ejemplo`; no se versiona) |
-| Perfil de AWS | `PERFIL=<perfil-aws>` o `AWS_PROFILE` (por defecto, `default`) |
+| `infra/cuenta-aws` | The hackathon's AWS account ID (replaces `<ID_CUENTA_AWS>`). Scripts and Terraform refuse to run against any other account |
+| `infra/compartido/hackaton.auto.tfvars` | Your own subdomain (replaces `minecraft.example.com`), delegated from the parent domain's DNS |
+| `infra/ip-organizacion` | Your organization's public IP (replaces `203.0.113.10`, a documentation address) |
+| `infra/compartido/terraform.tfvars` | Budget, alert emails and organizer ARNs (copy from `terraform.tfvars.ejemplo`; not versioned) |
+| AWS profile | `PERFIL=<aws-profile>` or `AWS_PROFILE` (defaults to `default`) |
 
 ```bash
-make -C infra                                   # lista todos los comandos
-make -C infra probar                            # pruebas con proveedores simulados, sin AWS
-# una vez por cuenta: requisitos, bootstrap, compartido, delegacion, visibilidad, imagen, cuotas, panel
-make -C infra todos EQUIPOS="creeper enderman zombie skeleton wither"   # levanta los equipos en paralelo
-make -C infra credenciales EQUIPO=todos         # contraseña de consola de cada equipo
-make -C infra destruir-todos                    # al terminar
+make -C infra                                   # list all commands
+make -C infra probar                            # tests with mocked providers, no AWS needed
+# once per account: requisitos, bootstrap, compartido, delegacion, visibilidad, imagen, cuotas, panel
+make -C infra todos EQUIPOS="creeper enderman zombie skeleton wither"   # deploy all teams in parallel
+make -C infra credenciales EQUIPO=todos         # console password for each team
+make -C infra destruir-todos                    # when you're done
 ```
 
-Paso a paso en [`infra/README.md`](infra/README.md#primer-despliegue). El **panel de la organización**
-([`infra/panel/`](infra/panel/README.md), en `https://panel.<dominio>`) hace lo mismo con botones: equipos (alta,
-desplegar, verificar, contraseña, archivo de acceso, destruir), fallas, el validador en una Lambda, "Comenzar el juego"
-y el tablero público. Login con Cognito y MFA, solo organizadores.
+Step by step in [`infra/README.md`](infra/README.md#primer-despliegue). The **organizer panel**
+([`infra/panel/`](infra/panel/README.md), at `https://panel.<domain>`) does the same with buttons: teams (add, deploy,
+verify, password, access file, destroy), failures, the validator running in Lambda, "Start the game" and the public
+scoreboard. Cognito login with MFA, organizers only.
 
-Otras formas de correrlo:
+Other ways to run it:
 
-- **Local en k3d** ([`infra/local/`](infra/local/README.md)): el mismo juego y monitoreo en una laptop, con pruebas de
-  resiliencia.
-- **Docker Compose** ([`stack/`](stack/README.md)): la red para jugar en local sin Kubernetes.
+- **Locally on k3d** ([`infra/local/`](infra/local/README.md)): the same game and monitoring on a laptop, with
+  resilience tests.
+- **Docker Compose** ([`stack/`](stack/README.md)): the server network to play locally without Kubernetes.
 
-Los binarios de terceros (Paper, Velocity, plugins, el mapa del lobby) **no están en el repositorio**: los scripts
-`descargar.sh` los bajan de su origen y verifican su sha256 (ver
-[`infra/imagenes/`](infra/imagenes/README.md) y [`stack/externos/LICENCIAS.md`](stack/externos/LICENCIAS.md)).
+Third-party binaries (Paper, Velocity, plugins, the lobby map) **are not in the repository**: the `descargar.sh`
+scripts download them from their source and verify their sha256 (see [`infra/imagenes/`](infra/imagenes/README.md)
+and [`stack/externos/LICENCIAS.md`](stack/externos/LICENCIAS.md)).
 
-## Costo estimado
+## Estimated cost
 
-Según [`infra/README.md`](infra/README.md#costo), con precios públicos de AWS en sa-east-1 (São Paulo) consultados en
-octubre de 2026:
+According to [`infra/README.md`](infra/README.md#costo), using public AWS prices for sa-east-1 (São Paulo) checked in
+October 2026:
 
-- **≈ US$ 1,12 a 1,17 por hora por equipo** encendido, con nodos spot, más el tráfico (≈ US$ 1,9 por hora si todos los
-  nodos salen on-demand). En us-east-1, ≈ US$ 0,85 a 0,88.
-- **≈ US$ 14 a 16 para probar todo** antes del evento (tres ciclos de prueba de un equipo y una prueba con dos).
-- Durante el evento lo que más pesa es cuántas horas quedan encendidos los equipos: destruirlos al terminar.
+- **≈ US$ 1.12 to 1.17 per team per hour** while running, with Spot nodes, plus data transfer (≈ US$ 1.9 per hour if
+  every node ends up On-Demand). In us-east-1, ≈ US$ 0.85 to 0.88.
+- **≈ US$ 14 to 16 to test everything** before the event (three test cycles with one team and one test with two).
+- During the event, what matters most is how many hours the teams stay up: destroy them when you're done.
 
-Verificar los precios vigentes antes de presupuestar: [EKS](https://aws.amazon.com/eks/pricing/),
+Check current prices before budgeting: [EKS](https://aws.amazon.com/eks/pricing/),
 [EC2](https://aws.amazon.com/ec2/pricing/on-demand/), [VPC](https://aws.amazon.com/vpc/pricing/),
 [ELB](https://aws.amazon.com/elasticloadbalancing/pricing/).
 
-## Estructura
+## Repository layout
 
-| Ruta | Qué hay |
+| Path | What's there |
 | --- | --- |
-| [`docs/01-infraestructura.md`](docs/01-infraestructura.md) | Arquitectura de referencia en AWS: red, cómputo, datos, seguridad, IaC y costos |
-| [`docs/02-monitoreo.md`](docs/02-monitoreo.md) | Monitoreo: jugadores, latencia, chequeos de salud, métricas, SLO y alertas |
-| [`docs/03-fallas-hackaton.md`](docs/03-fallas-hackaton.md) | Las fallas: síntoma, solución, variante por equipo, secuencia y qué mira el validador (**con respuestas**) |
-| [`docs/05-escalado-vertical.md`](docs/05-escalado-vertical.md) | Runbook de escalado vertical de un servidor |
-| [`docs/07-guion-evento.md`](docs/07-guion-evento.md) | Guion del día: roles, horarios, pistas y plan B (**con pistas**) |
-| [`docs/img/`](docs/img/) | Diagramas (PNG y SVG editable) |
-| [`infra/`](infra/README.md) | IaC: bootstrap, recursos compartidos, un clúster EKS por equipo, módulos de Kubernetes, imágenes, panel, validador, fallas, entorno local y pruebas |
-| [`stack/`](stack/README.md) | La red con Docker Compose, sin Kubernetes |
-| [`presentacion/`](presentacion/README.md) | La presentación del evento (reveal.js): dinámica, el cliente, accesos y la retrospectiva de cada falla |
-| [`tools/`](tools/README.md) | Generadores de banners, diagramas y videos, y el panel de costo para el proyector |
-| [`trofeo/`](trofeo/) | Diseños del trofeo para impresión 3D (OpenSCAD) |
-| [`assets/logo/`](assets/logo/) | Mascota de Craftech |
+| [`docs/01-infraestructura.md`](docs/01-infraestructura.md) | Reference architecture on AWS: network, compute, data, security, IaC and costs |
+| [`docs/02-monitoreo.md`](docs/02-monitoreo.md) | Monitoring: players, latency, health checks, metrics, SLOs and alerts |
+| [`docs/03-fallas-hackaton.md`](docs/03-fallas-hackaton.md) | The failures: symptom, solution, per-team variant, sequence and what the validator checks (**with answers**) |
+| [`docs/05-escalado-vertical.md`](docs/05-escalado-vertical.md) | Runbook for scaling a server vertically |
+| [`docs/07-guion-evento.md`](docs/07-guion-evento.md) | Run sheet for the day: roles, schedule, hints and plan B (**with hints**) |
+| [`docs/img/`](docs/img/) | Diagrams (PNG and editable SVG) |
+| [`infra/`](infra/README.md) | IaC: bootstrap, shared resources, one EKS cluster per team, Kubernetes modules, images, panel, validator, failures, local environment and tests |
+| [`stack/`](stack/README.md) | The server network with Docker Compose, without Kubernetes |
+| [`presentacion/`](presentacion/README.md) | The event slides (reveal.js): how it works, the customer, access and the retro for each failure |
+| [`tools/`](tools/README.md) | Banner, diagram and video generators, and the cost scoreboard for the projector |
+| [`trofeo/`](trofeo/) | Trophy designs for 3D printing (OpenSCAD) |
+| [`assets/logo/`](assets/logo/) | Craftech mascot |
 
-## Autores
+## Authors
 
-Diseñada y construida por Francisco De la Cruz y Agustina Wortley, en [Craftech](https://craftech.io).
+Designed and built by Francisco De la Cruz and Agustina Wortley, at [Craftech](https://craftech.io).
 
-## Licencia
+## License
 
-El código está bajo la licencia [MIT](LICENSE). Los componentes de terceros conservan su licencia (ver los
-`LICENCIAS.md` de `infra/imagenes/*/archivos/`, `stack/externos/` y `presentacion/fuentes/`).
+The code is licensed under the [MIT License](LICENSE). Third-party components keep their own licenses (see the
+`LICENCIAS.md` files in `infra/imagenes/*/archivos/`, `stack/externos/` and `presentacion/fuentes/`).
 
-El nombre, el logo y la mascota de Craftech (`assets/logo/` y donde aparezcan) no están incluidos en la licencia MIT:
-son marcas de Craftech y no se pueden usar para dar a entender que Craftech respalda un derivado.
+The Craftech name, logo and mascot (`assets/logo/` and wherever they appear) are not covered by the MIT License: they
+are Craftech trademarks and may not be used to suggest that Craftech endorses a derivative work.
 
-## Aviso
+## Notice
 
-No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado a ellos.
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
-Los servidores se despliegan con `EULA=TRUE` (imágenes `itzg/minecraft-server`) y BlueMap con `accept-download: true`:
-quien despliega acepta el [EULA de Minecraft](https://www.minecraft.net/en-us/eula). Revisarlo antes. El servidor de
-Minecraft y los recursos del cliente los baja cada instalación desde Mojang; no se distribuyen aquí.
+The servers are deployed with `EULA=TRUE` (`itzg/minecraft-server` images) and BlueMap with `accept-download: true`:
+whoever deploys accepts the [Minecraft EULA](https://www.minecraft.net/en-us/eula). Read it first. Each installation
+downloads the Minecraft server and client assets from Mojang; they are not distributed here.
