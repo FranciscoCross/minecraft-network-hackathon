@@ -20,6 +20,75 @@ load balancers).
 > **Language.** This README is in English. The rest of the documentation, the code comments and the in-game texts
 > are in Spanish.
 
+## Quick start
+
+There are three ways to run it, from a five-minute look on your laptop to the full hackathon on AWS.
+
+| Option | What you get | What you need |
+| --- | --- | --- |
+| **1. Docker Compose** (laptop) | The Minecraft server network (proxy, lobby, minigame, survival, skyblock) plus Prometheus and Grafana | Docker, ~12 GB of free RAM, a Minecraft Java 26.2 client |
+| **2. k3d** (laptop) | The same Kubernetes modules and charts as on EKS: one node per server, Bedrock over UDP, web map, monitoring and resilience tests | Docker, k3d, Terraform, Helm, kubectl, ~14 GB of free RAM |
+| **3. AWS** (the real hackathon) | One EKS Auto Mode cluster per team, the 8 network failures, the validator, the customer channel, the organizer panel and the scoreboard | An isolated AWS account, your own subdomain, service quotas and ~US$ 1.1 per team per hour |
+
+> **The challenges only exist on AWS.** The failures are real AWS resources (security groups, NACLs, route tables,
+> Route 53 records, load balancers), so options 1 and 2 let you explore the server network and the monitoring, but
+> not play the game.
+
+### 1. Try it locally with Docker Compose
+
+```bash
+git clone https://github.com/FranciscoCross/minecraft-network-hackathon.git
+cd minecraft-network-hackathon/stack
+./externos/descargar.sh   # downloads the lobby map and the skyblock addon, and verifies their hashes
+cp .env.example .env
+./render.sh               # generates the config in run/ and random secrets in .env
+docker compose up -d
+./verificar.sh 127.0.0.1:25565
+```
+
+- **Play:** open Minecraft Java 26.2 and connect to `localhost`. No account needed (`MC_ONLINE_MODE=false`).
+- **Grafana:** http://localhost:3000, user `admin`, password `GRAFANA_ADMIN_PASSWORD` from `.env`.
+- **Plan** (player stats): http://localhost:8804.
+- **Less RAM?** Set `MEMORIA_HEAP=1G`, `MEMORIA_LIMITE=1536m` and `SURVIVAL_MEMORIA_LIMITE=1536m` in `.env`, then
+  run `./render.sh` and `docker compose up -d` again.
+- **Stop:** `docker compose down` (add `-v` to delete the worlds).
+
+More in [`stack/README.md`](stack/README.md) (Spanish).
+
+### 2. Run the Kubernetes version locally with k3d
+
+Stop the Docker Compose stack first, then:
+
+```bash
+make -C infra/local cluster     # k3d cluster shaped like EKS (a system node plus one node per game server); builds the Paper image
+make -C infra/local apply       # the same Terraform modules and Helm charts used on EKS
+make -C infra/local estado      # check: one server per node
+make -C infra/local grafana     # Grafana at http://localhost:3000
+make -C infra/local destruir    # delete everything
+```
+
+Java on `localhost:25565`, Bedrock on `localhost:19132` (UDP), the web map at http://localhost:8100 and Plan at
+http://localhost:8804. Resilience tests (killing replicas, draining nodes, alerts) are in
+[`infra/local/pruebas/`](infra/local/pruebas/). More in [`infra/README.md`](infra/README.md#probar-en-local-k3d)
+(Spanish).
+
+### 3. Run the full hackathon on AWS
+
+Use a dedicated AWS account you can wipe afterwards. The steps, in order:
+
+1. **Fill in your values:** account ID, subdomain and your organization's IP (see [How to set it up](#how-to-set-it-up)).
+2. **Check the tools and test without AWS:** `make -C infra requisitos` and `make -C infra probar`.
+3. **Prepare the account once:** `bootstrap`, `compartido`, `delegacion` (delegate your subdomain to Route 53),
+   `visibilidad`, `imagen` (build and push the server images to ECR), `cuotas` (what to request in Service Quotas;
+   approvals can take days) and `panel`.
+4. **Try one team first:** `make -C infra apply EQUIPO=staff` (about 21 minutes) and
+   `make -C infra verificar EQUIPO=staff`.
+5. **Deploy every team:** `make -C infra todos EQUIPOS="..."`, or use the organizer panel.
+6. **Play:** "Start the game" in the panel; the run sheet is in [`docs/07-guion-evento.md`](docs/07-guion-evento.md).
+7. **Tear down:** `make -C infra destruir-todos` as soon as you finish.
+
+The full walkthrough is in [`infra/README.md`](infra/README.md#primer-despliegue) (Spanish).
+
 ## Who it's for
 
 - **Organizers** who want to run the hackathon for their team. You need an isolated AWS account, your own subdomain
